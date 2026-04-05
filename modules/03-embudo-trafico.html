@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 3 — Embudo de Tráfico · Dropi Metrics</title>
+<link rel="stylesheet" href="../css/main.css">
+<style>
+.funnel-stage{display:flex;align-items:stretch;gap:0;margin-bottom:3px}
+.funnel-left{width:150px;flex-shrink:0;display:flex;flex-direction:column;justify-content:center;padding:0 10px 0 0;text-align:right}
+.funnel-left .sn{font-size:12px;font-weight:600;color:var(--text)}
+.funnel-left .ss{font-size:11px;color:var(--text3);margin-top:1px}
+.funnel-center{flex:1;display:flex;align-items:center;min-height:40px}
+.funnel-bar-outer{width:100%;height:34px;background:#EEF0F4;border-radius:4px;overflow:hidden;position:relative}
+.funnel-bar-fill{height:100%;border-radius:4px;display:flex;align-items:center;padding:0 10px;position:relative;min-width:2px;transition:width .4s}
+.bit{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;color:#fff;white-space:nowrap}
+.bot{position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);font-size:11px;font-weight:600;color:var(--text2);white-space:nowrap}
+.funnel-right{width:120px;flex-shrink:0;display:flex;flex-direction:column;justify-content:center;padding:0 0 0 10px}
+.funnel-right .mv{font-size:13px;font-weight:600}
+.funnel-right .ml{font-size:11px;color:var(--text3);margin-top:1px}
+.funnel-arrow{padding-left:150px;margin-bottom:3px}
+.drop-dot{display:inline-block;padding:2px 8px;border-radius:8px;font-size:11px;font-weight:600}
+.bench-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--brd)}
+.bench-row:last-child{border-bottom:none}
+.bench-name{width:180px;font-size:12px;color:var(--text2);flex-shrink:0}
+.bench-track{flex:1;height:8px;background:#EEF0F4;border-radius:4px;overflow:hidden}
+.bench-fill{height:8px;border-radius:4px;transition:width .3s}
+.bench-vals{width:140px;font-size:12px;text-align:right}
+.diag-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:8px;margin-bottom:8px}
+.diag-icon{font-size:16px;flex-shrink:0;width:20px;text-align:center}
+.diag-body{flex:1}
+.diag-title{font-size:13px;font-weight:600;margin-bottom:2px}
+.diag-text{font-size:12px;color:var(--text2);line-height:1.5}
+</style>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><div class="brand-icon">DM</div><div class="brand-text"><div class="brand-name">Dropi Metrics</div><div class="brand-sub">Finanzas · Dropshipping</div></div><button class="sidebar-close" onclick="toggleSidebar()">✕</button></div>
+  <div class="sidebar-section-label">MÓDULOS</div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="../index.html"><span class="nav-icon">⊞</span><span class="nav-label">Inicio</span></a>
+    <a class="nav-item" href="01-costos-fijos.html"><span class="nav-icon">①</span><span class="nav-label">Costos Fijos</span><span class="nav-badge">CF</span></a>
+    <a class="nav-item" href="02-precio-equilibrio.html"><span class="nav-icon">②</span><span class="nav-label">Precio & Equilibrio</span><span class="nav-badge">PV</span></a>
+    <a class="nav-item active" href="03-embudo-trafico.html"><span class="nav-icon">③</span><span class="nav-label">Embudo de Tráfico</span><span class="nav-badge">ET</span></a>
+    <a class="nav-item" href="04-estado-resultados.html"><span class="nav-icon">④</span><span class="nav-label">Estado de Resultados</span><span class="nav-badge">P&amp;G</span></a>
+    <a class="nav-item" href="05-dashboard.html"><span class="nav-icon">⑤</span><span class="nav-label">Dashboard</span><span class="nav-badge nav-badge-gold">★</span></a>
+  </nav>
+  <div class="sidebar-section-label" style="margin-top:auto">CONFIG</div>
+  <div class="sidebar-config">
+    <div class="config-row"><span class="config-label">País</span><div class="country-toggle"><button class="ctbtn active" id="btn-col" onclick="setGlobalCountry('COL')">COL</button><button class="ctbtn" id="btn-ecu" onclick="setGlobalCountry('ECU')">ECU</button></div></div>
+    <div class="config-row"><span class="config-label">TRM</span><input class="config-input" type="number" id="global-trm" value="4317" min="1"></div>
+  </div>
+  <div class="sidebar-footer"><div class="sidebar-footer-text">Dropi Metrics v1.0</div></div>
+</aside>
+<div class="topbar-mobile"><button class="hamburger" onclick="toggleSidebar()">☰</button><div class="mobile-brand">Módulo 3 — Embudo de Tráfico</div><div class="mobile-country" id="mobile-country-label">🇨🇴 COL</div></div>
+<div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<main class="main-content">
+<div class="module-page">
+  <div class="module-header">
+    <div class="mh-num">03</div>
+    <div><div class="mh-title">Análisis del Embudo de Tráfico</div><div class="mh-sub">CPM → CTR → Conversión → Confirmación → Entrega · CPA por etapa</div></div>
+    <a class="back-btn" href="../index.html">← Inicio</a>
+  </div>
+
+  <div class="mod-tabs">
+    <button class="mod-tab active" onclick="showModTab(0)">Parámetros</button>
+    <button class="mod-tab" onclick="showModTab(1)">Embudo visual</button>
+    <button class="mod-tab" onclick="showModTab(2)">CPA por etapa</button>
+    <button class="mod-tab" onclick="showModTab(3)">Benchmarks</button>
+    <button class="mod-tab" onclick="showModTab(4)">Diagnóstico</button>
+  </div>
+
+  <div class="mod-panel active">
+    <div class="g2">
+      <div>
+        <div class="card"><div class="card-title">💰 Inversión publicitaria</div>
+          <div class="field"><label>Presupuesto mensual (pauta)</label><input type="number" id="pub_mes" value="300000" oninput="recalc()"><div class="hint">Total invertido en Meta / TikTok Ads</div></div>
+          <div class="field"><label>CPM — Costo por mil impresiones</label><input type="number" id="cpm" value="12000" oninput="recalc()"><div class="hint">Colombia: $8.000–$18.000 | Ecuador: $3–$6 USD</div></div>
+          <div class="field"><label>PVP del producto</label><input type="number" id="pvp" value="129900" oninput="recalc()"></div>
+          <div class="field"><label>Margen de utilidad por pedido entregado</label><input type="number" id="margen_pedido" value="19000" oninput="recalc()"><div class="hint">Del módulo de costeo</div></div>
+        </div>
+        <div class="card"><div class="card-title">📊 Métricas de tráfico</div>
+          <div class="field"><label>CTR — Click Through Rate (%)</label><input type="number" id="ctr" value="1.5" step="0.01" oninput="recalc()"><div class="hint">Colombia promedio: 1%–2.5% | Alto: >3%</div></div>
+          <div class="field"><label>% Retención / velocidad de carga</label><input type="number" id="velocidad" value="85" oninput="recalc()"><div class="hint">% de clics que ven el contenido</div></div>
+          <div class="field"><label>% Conversión landing</label><input type="number" id="conv" value="2.5" step="0.01" oninput="recalc()"><div class="hint">Colombia promedio: 1.5%–4%</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="card"><div class="card-title">🚚 Operación logística</div>
+          <div class="field"><label>% Tasa de confirmación</label><input type="number" id="tasa_conf" value="65" oninput="recalc()"><div class="hint">Promedio COL: 55%–70% | Excelente: >75%</div></div>
+          <div class="field"><label>% Tasa de despacho</label><input type="number" id="tasa_desp" value="95" oninput="recalc()"></div>
+          <div class="field"><label>% Tasa de entrega</label><input type="number" id="tasa_ent" value="78" oninput="recalc()"><div class="hint">Promedio COL: 70%–80% | Excelente: >85%</div></div>
+        </div>
+        <div class="card"><div class="card-title">🎯 CPA de referencia</div>
+          <div class="field"><label>CPA objetivo (máximo aceptado)</label><input type="number" id="cpa_obj" value="15000" oninput="recalc()"><div class="hint">Ideal &lt;20% del PVP</div></div>
+          <div class="field"><label>CPA ideal (meta)</label><input type="number" id="cpa_ideal" value="10000" oninput="recalc()"></div>
+        </div>
+        <div class="kpi-strip" id="kpis-top" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mod-panel">
+    <div class="card"><div class="card-title">📊 Embudo completo — de pauta a pedido entregado</div><div id="funnel-visual" style="padding:8px 0"></div></div>
+    <div class="g2">
+      <div class="card"><div class="card-title">Resumen de flujo</div><div id="flujo-resumen"></div></div>
+      <div class="card"><div class="card-title">Ingresos y rentabilidad</div><div id="ingresos-resumen"></div></div>
+    </div>
+  </div>
+
+  <div class="mod-panel">
+    <div class="card"><div class="card-title">CPA acumulado por etapa</div><div style="overflow-x:auto"><table class="data-table" id="cpa-table"></table></div></div>
+    <div class="card"><div class="card-title">Simulador — ¿qué pasa si mejoro una métrica?</div><div id="sim-mejoras"></div></div>
+  </div>
+
+  <div class="mod-panel">
+    <div class="card"><div class="card-title">📊 Tus métricas vs referencias del mercado colombiano</div><div id="bench-content"></div></div>
+    <div class="card"><div class="card-title">Indicadores que necesitan atención</div><div id="bench-interp"></div></div>
+  </div>
+
+  <div class="mod-panel">
+    <div id="diag-content"></div>
+    <div class="card"><div class="card-title">ROAS y ROI publicitario</div><div id="roi-content"></div></div>
+  </div>
+</div>
+</main>
+
+<script src="../js/main.js"></script>
+<script>
+function recalc(){
+  const pub=v("pub_mes"),cpm=v("cpm"),pvp=v("pvp"),margen=v("margen_pedido");
+  const ctr=v("ctr")/100,vel=v("velocidad")/100,conv=v("conv")/100;
+  const tConf=v("tasa_conf")/100,tDesp=v("tasa_desp")/100,tEnt=v("tasa_ent")/100;
+  const cpaObj=v("cpa_obj"),cpaIdeal=v("cpa_ideal");
+  const impr=cpm>0?pub/cpm*1000:0;
+  const clics=impr*ctr,vizs=clics*vel;
+  const pedGen=vizs*conv,pedConf=pedGen*tConf,pedDesp=pedConf*tDesp,pedEnt=pedDesp*tEnt;
+  const cpaGen=pedGen>0?pub/pedGen:0,cpaConf=pedConf>0?pub/pedConf:0;
+  const cpaDesp=pedDesp>0?pub/pedDesp:0,cpaEnt=pedEnt>0?pub/pedEnt:0;
+  const ingBruto=pedGen*pvp,ingReal=pedEnt*pvp;
+  const util=pedEnt*margen-pub,roas=pub>0?ingReal/pub:0,roiAds=pub>0?util/pub*100:0;
+  const tasaG=pedGen>0?pedEnt/pedGen:0;
+  document.getElementById("kpis-top").innerHTML=
+    kpiHTML("Impresiones",fmtK(impr),"","")+
+    kpiHTML("Clics",fmtK(clics),"","")+
+    kpiHTML("Pedidos generados",Math.round(pedGen),"","neu")+
+    kpiHTML("Pedidos entregados",Math.round(pedEnt),"",pedEnt<10?"bad":pedEnt<30?"warn":"ok")+
+    kpiHTML("CPA entregado",fmt(cpaEnt),"vs obj: "+fmt(cpaObj),cpaEnt>cpaObj?"bad":cpaEnt>cpaIdeal?"warn":"ok")+
+    kpiHTML("ROAS",fmtN(roas,2)+"x","",roas<1?"bad":roas<2?"warn":"ok");
+  // Embudo
+  const stages=[
+    {name:"Inversión",sub:"pauta total",val:pub,ref:pub,color:"#37474F",label:fmt(pub),metric:"Total",drop:null},
+    {name:"Impresiones",sub:"alcance",val:impr,ref:impr,color:"#1565C0",label:fmtK(impr),metric:"CPM: "+fmt(cpm),drop:null},
+    {name:"Clics",sub:"visitantes",val:clics,ref:impr,color:"#1976D2",label:fmtK(clics),metric:"CTR: "+fmtN(v("ctr"),2)+"%",drop:(1-v("ctr")/100)*100,dropLbl:"no clics"},
+    {name:"Visualizaciones",sub:"vieron landing",val:vizs,ref:impr,color:"#1E88E5",label:fmtK(vizs),metric:"Retención: "+fmtN(v("velocidad"),0)+"%",drop:(1-v("velocidad")/100)*100,dropLbl:"rebotaron"},
+    {name:"Ped. generados",sub:"formulario",val:pedGen,ref:impr,color:"#F57C00",label:Math.round(pedGen),metric:"Conv: "+fmtN(v("conv"),2)+"%",drop:(1-v("conv")/100)*100,dropLbl:"no compraron"},
+    {name:"Confirmados",sub:"validados",val:pedConf,ref:impr,color:"#E65100",label:Math.round(pedConf),metric:"Conf: "+fmtN(v("tasa_conf"),0)+"%",drop:(1-tConf)*100,dropLbl:"no conf."},
+    {name:"Despachados",sub:"a ruta",val:pedDesp,ref:impr,color:"#6A1B9A",label:Math.round(pedDesp),metric:"Desp: "+fmtN(v("tasa_desp"),0)+"%",drop:(1-tDesp)*100,dropLbl:"no desp."},
+    {name:"Entregados",sub:"recibió producto",val:pedEnt,ref:impr,color:"#1B5E20",label:Math.round(pedEnt),metric:"Entrega: "+fmtN(v("tasa_ent"),0)+"%",drop:(1-tEnt)*100,dropLbl:"devueltos"},
+  ];
+  let fHtml="";
+  stages.forEach((s,i)=>{
+    const pct=s.ref>0?Math.max(2,s.val/s.ref*100):2;
+    const showIn=pct>22;
+    if(i>0&&s.drop!==null){
+      const dc=s.drop>50?"tag-r":s.drop>25?"tag-o":"tag-g";
+      fHtml+=`<div class="funnel-arrow"><span class="drop-dot ${dc}">▼ ${fmtN(s.drop,1)}% ${s.dropLbl}</span></div>`;
+    }
+    fHtml+=`<div class="funnel-stage">
+      <div class="funnel-left"><div class="sn">${s.name}</div><div class="ss">${s.sub}</div></div>
+      <div class="funnel-center"><div class="funnel-bar-outer">
+        <div class="funnel-bar-fill" style="width:${pct}%;background:${s.color}">
+          ${showIn?`<span class="bit">${s.label}</span>`:""}
+        </div>
+        ${!showIn?`<span class="bot">${s.label}</span>`:""}
+      </div></div>
+      <div class="funnel-right"><div class="mv">${s.metric.includes(":")?s.metric.split(":")[1].trim():s.metric}</div><div class="ml">${s.metric.includes(":")?s.metric.split(":")[0]:""}</div></div>
+    </div>`;
+  });
+  document.getElementById("funnel-visual").innerHTML=fHtml;
+  document.getElementById("flujo-resumen").innerHTML=
+    rrHTML("Pauta invertida",fmt(pub))+rrHTML("Impresiones",fmtK(impr))+
+    rrHTML("Clics (CTR "+fmtN(v("ctr"),2)+"%)",fmtK(clics))+rrHTML("Visualizaciones",fmtK(vizs))+
+    rrHTML("Pedidos generados",Math.round(pedGen))+rrHTML("Pedidos confirmados",Math.round(pedConf))+
+    rrHTML("Pedidos despachados",Math.round(pedDesp))+
+    `<div class="rr total"><span class="rrl">Pedidos entregados</span><span class="rrv ok">${Math.round(pedEnt)}</span></div>`+
+    rrHTML("Tasa global gen→entregado",fmtN(tasaG*100,1)+"%",tasaG<0.1?"bad":tasaG<0.2?"warn":"ok");
+  document.getElementById("ingresos-resumen").innerHTML=
+    rrHTML("Facturación bruta",fmt(ingBruto))+rrHTML("Facturación real",fmt(ingReal))+
+    rrHTML("Brecha no cobrada",fmt(ingBruto-ingReal),"bad")+
+    rrHTML("Utilidad después de pauta",fmt(util),util>0?"ok":"bad")+
+    rrHTML("ROAS",fmtN(roas,2)+"x",roas<1?"bad":roas<2?"warn":"ok")+
+    rrHTML("ROI sobre pauta",fmtN(roiAds,1)+"%",roiAds<0?"bad":roiAds<50?"warn":"ok");
+  // CPA table
+  const rows=[
+    {e:"Pedido generado",vol:Math.round(pedGen),cpa:cpaGen,desc:"Llegó al formulario"},
+    {e:"Pedido confirmado",vol:Math.round(pedConf),cpa:cpaConf,desc:"Validado por confirmador"},
+    {e:"Pedido despachado",vol:Math.round(pedDesp),cpa:cpaDesp,desc:"Entregado a transportadora"},
+    {e:"Pedido entregado",vol:Math.round(pedEnt),cpa:cpaEnt,desc:"Cliente recibió producto"},
+  ];
+  let tbl=`<thead><tr><th>Etapa</th><th>Volumen</th><th>CPA acumulado</th><th>vs Objetivo</th><th>vs Ideal</th><th>Descripción</th></tr></thead><tbody>`;
+  rows.forEach((r,i)=>{
+    const vsO=cpaObj>0?(r.cpa/cpaObj-1)*100:0,vsI=cpaIdeal>0?(r.cpa/cpaIdeal-1)*100:0;
+    const cO=r.cpa<=cpaIdeal?"tag-g":r.cpa<=cpaObj?"tag-o":"tag-r";
+    const cI=vsI<=0?"tag-g":vsI<=50?"tag-o":"tag-r";
+    tbl+=`<tr class="${i===3?"hi":""}"><td>${r.e}</td><td>${r.vol}</td><td style="font-weight:700">${fmt(r.cpa)}</td>
+      <td><span class="tag ${cO}">${vsO>=0?"+":""}${fmtN(vsO,1)}%</span></td>
+      <td><span class="tag ${cI}">${vsI>=0?"+":""}${fmtN(vsI,1)}%</span></td>
+      <td style="font-size:11px;color:var(--text3)">${r.desc}</td></tr>`;
+  });
+  document.getElementById("cpa-table").innerHTML=tbl+"</tbody>";
+  // Simulador mejoras
+  const sims=[
+    {l:"Si CTR sube a 2.5%",fn:()=>{const pg=impr*0.025*vel*conv,pe=pg*tConf*tDesp*tEnt;return{cpa:pe>0?pub/pe:0,pe};}},
+    {l:"Si conversión sube a 4%",fn:()=>{const pg=vizs*0.04,pe=pg*tConf*tDesp*tEnt;return{cpa:pe>0?pub/pe:0,pe};}},
+    {l:"Si confirmación sube a 80%",fn:()=>{const pe=pedGen*0.80*tDesp*tEnt;return{cpa:pe>0?pub/pe:0,pe};}},
+    {l:"Si entrega sube a 90%",fn:()=>{const pe=pedConf*tDesp*0.90;return{cpa:pe>0?pub/pe:0,pe};}},
+  ];
+  document.getElementById("sim-mejoras").innerHTML=sims.map(s=>{
+    const r=s.fn(),diff=cpaEnt>0?(cpaEnt-r.cpa)/cpaEnt*100:0;
+    return rrHTML(s.l,`CPA ${fmt(r.cpa)} · <span style="color:var(--ok)">${fmtN(diff,1)}% mejor</span> · ${Math.round(r.pe)} entregados`);
+  }).join("");
+  // Benchmarks
+  const metrics=[
+    {name:"CPM",actual:v("cpm"),bueno:8000,regular:14000,higher:false,unit:""},
+    {name:"CTR (%)",actual:v("ctr"),bueno:2.5,regular:1.2,higher:true,unit:"%"},
+    {name:"Retención (%)",actual:v("velocidad"),bueno:85,regular:70,higher:true,unit:"%"},
+    {name:"Conversión (%)",actual:v("conv"),bueno:3.0,regular:1.5,higher:true,unit:"%"},
+    {name:"Confirmación (%)",actual:v("tasa_conf"),bueno:70,regular:55,higher:true,unit:"%"},
+    {name:"Despacho (%)",actual:v("tasa_desp"),bueno:95,regular:85,higher:true,unit:"%"},
+    {name:"Entrega (%)",actual:v("tasa_ent"),bueno:82,regular:70,higher:true,unit:"%"},
+    {name:"ROAS",actual:roas,bueno:2.5,regular:1.5,higher:true,unit:"x"},
+  ];
+  let bHtml="",iHtml="";
+  metrics.forEach(m=>{
+    const isGood=m.higher?m.actual>=m.bueno:m.actual<=m.bueno;
+    const isOk=m.higher?m.actual>=m.regular:m.actual<=m.regular;
+    const color=isGood?"#1B5E20":isOk?"#E65100":"#B71C1C";
+    const pct2=m.higher?Math.min(100,m.actual/m.bueno*100):Math.min(100,100-(m.actual-m.bueno)/m.bueno*50);
+    bHtml+=`<div class="bench-row">
+      <div class="bench-name">${m.name}</div>
+      <div class="bench-track"><div class="bench-fill" style="width:${Math.max(2,pct2)}%;background:${color}"></div></div>
+      <div class="bench-vals"><span style="font-weight:700;color:${color}">${fmtN(m.actual,2)}${m.unit}</span> <span style="color:var(--text3)">/ meta: ${fmtN(m.bueno,1)}${m.unit}</span></div>
+    </div>`;
+    if(!isGood)iHtml+=`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--brd);font-size:12px"><span style="color:var(--text2)">${m.name}</span><span style="color:${isOk?"var(--warn)":"var(--del)"};font-weight:600">${isOk?"Mejorable":"Crítico"}: ${fmtN(m.actual,2)}${m.unit} → ${fmtN(m.bueno,1)}${m.unit}</span></div>`;
+  });
+  document.getElementById("bench-content").innerHTML=bHtml;
+  document.getElementById("bench-interp").innerHTML=iHtml||`<p style="color:var(--ok);font-size:13px;padding:8px">Todas las métricas en rango óptimo.</p>`;
+  // Diagnóstico
+  const diags=[];
+  if(v("ctr")<1.2)diags.push({t:"bad",i:"▼",title:"CTR por debajo del promedio",text:`CTR de ${fmtN(v("ctr"),2)}% — revisa el hook de los primeros 3 segundos, imagen principal y copy. Prueba ángulos de dolor, urgencia o demostración.`});
+  else if(v("ctr")>=3)diags.push({t:"ok",i:"▲",title:"CTR excelente",text:`${fmtN(v("ctr"),2)}% — tus creativos están generando atención. Cuida la fatiga de audiencia al escalar.`});
+  else diags.push({t:"warn",i:"●",title:"CTR en rango promedio — margen de mejora",text:`${fmtN(v("ctr"),2)}% — prueba nuevos hooks y formatos (video UGC vs imagen vs carrusel).`});
+  if(v("velocidad")<75)diags.push({t:"bad",i:"▼",title:"Retención baja — landing lenta",text:`Solo el ${fmtN(v("velocidad"),0)}% ve el contenido. Optimiza velocidad de carga: imágenes WebP, CDN, hosting rápido.`});
+  if(v("conv")<1.5)diags.push({t:"bad",i:"▼",title:"Conversión crítica",text:`${fmtN(v("conv"),2)}% — revisa: orden del contenido (hook→beneficio→prueba social→precio→CTA), precio vs competencia, campos del formulario.`});
+  if(v("tasa_conf")<55)diags.push({t:"bad",i:"▼",title:"Confirmación crítica — cuello de botella",text:`${fmtN(v("tasa_conf"),0)}% — más de 4 de cada 10 pedidos se pierden. Revisa guiones, horarios de llamada, WhatsApp automatizado.`});
+  if(v("tasa_ent")<70)diags.push({t:"bad",i:"▼",title:"Entrega baja — costo PEF alto",text:`${fmtN(v("tasa_ent"),0)}% — altos costos de devolución. Revisa validación de direcciones y cobertura del courier.`});
+  if(cpaEnt>cpaObj)diags.push({t:"bad",i:"✗",title:`CPA entregado supera objetivo (${fmt(cpaEnt)} vs ${fmt(cpaObj)})`,text:"Mejora CTR, conversión, confirmación o entrega. Usa el simulador en el tab CPA."});
+  else if(cpaEnt<=cpaIdeal)diags.push({t:"ok",i:"✓",title:`CPA ideal: ${fmt(cpaEnt)}`,text:"Estás dentro del CPA ideal. Evalúa escalar presupuesto manteniendo las métricas."});
+  diags.push({t:"info",i:"i",title:"Costo oculto de la no-entrega (PEF)",text:`${Math.round(pedGen-pedEnt)} pedidos gestionados sin cobrar. Representan ${fmt(ingBruto-ingReal)} en ingresos perdidos.`});
+  const cls={ok:"verd-ok",warn:"verd-warn",bad:"verd-bad",info:"verd-info"};
+  const icons={ok:"✓",warn:"!",bad:"✗",info:"i"};
+  document.getElementById("diag-content").innerHTML=diags.map(d=>`<div class="verdict ${cls[d.t]}" style="margin-bottom:8px"><div class="verdict-icon">${d.i}</div><div class="verdict-body"><div class="verdict-title">${d.title}</div><div class="verdict-text">${d.text}</div></div></div>`).join("");
+  document.getElementById("roi-content").innerHTML=
+    rrHTML("Ingresos reales",fmt(ingReal))+rrHTML("Pauta invertida",fmt(pub))+
+    rrHTML("ROAS",fmtN(roas,2)+"x "+(roas>=2?"✓ rentable":roas>=1?"! recupera":"✗ pierde"),roas<1?"bad":roas<2?"warn":"ok")+
+    rrHTML("Utilidad después de pauta",fmt(util),util>0?"ok":"bad")+
+    rrHTML("ROI publicitario",fmtN(roiAds,1)+"%",roiAds<0?"bad":roiAds<50?"warn":"ok")+
+    rrHTML("Ingresos perdidos (no-entregas)",fmt(ingBruto-ingReal),"bad");
+}
+</script>
+</body>
+</html>

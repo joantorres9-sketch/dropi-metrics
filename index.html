@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dropi Metrics — Finanzas para Dropshipping</title>
+<link rel="stylesheet" href="css/main.css">
+<style>
+.hero{background:linear-gradient(135deg,#0A2472 0%,#1565C0 100%);border-radius:var(--radius);padding:40px;margin-bottom:24px;color:#fff;position:relative;overflow:hidden}
+.hero::before{content:'DM';position:absolute;right:-10px;top:-20px;font-size:180px;font-weight:900;color:rgba(255,255,255,.04);line-height:1;pointer-events:none}
+.hero-eyebrow{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#F9A825;margin-bottom:10px}
+.hero-title{font-size:40px;font-weight:800;letter-spacing:-1px;margin-bottom:12px;line-height:1.1}
+.hero-sub{font-size:15px;color:rgba(255,255,255,.75);max-width:520px;line-height:1.65;margin-bottom:20px}
+.hero-badges{display:flex;flex-wrap:wrap;gap:8px}
+.hbadge{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.85);font-size:12px;padding:4px 12px;border-radius:20px}
+.mod-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:28px}
+.mc{background:#fff;border:1px solid var(--brd);border-radius:var(--radius);padding:22px;text-decoration:none;color:var(--text);display:flex;flex-direction:column;transition:all .2s;position:relative;overflow:hidden}
+.mc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--c1);transform:scaleX(0);transform-origin:left;transition:transform .2s}
+.mc:hover{border-color:var(--c1);box-shadow:var(--shadow-md);transform:translateY(-2px)}.mc:hover::before{transform:scaleX(1)}
+.mc-feat{border-color:#F9A825;background:linear-gradient(160deg,#FFFDE7 0%,#fff 60%)}.mc-feat::before{background:#F9A825}.mc-feat:hover{border-color:#F9A825}
+.mc-num{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--c1);margin-bottom:10px}.mc-feat .mc-num{color:var(--warn)}
+.mc-ico{font-size:26px;margin-bottom:10px}
+.mc-title{font-size:15px;font-weight:700;margin-bottom:7px;line-height:1.3}
+.mc-desc{font-size:13px;color:var(--text2);line-height:1.6;flex:1;margin-bottom:12px}
+.mc-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:14px}
+.mct{font-size:10px;font-weight:600;background:var(--c4);color:var(--c2);padding:3px 8px;border-radius:10px}
+.mct-feat{background:#FFF8E1;color:#E65100}
+.mc-cta{font-size:12px;font-weight:700;color:var(--c1)}.mc-feat .mc-cta{color:var(--warn)}
+.sec-title{font-size:18px;font-weight:700;margin-bottom:14px}
+.meth-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:28px}
+.meth{background:#fff;border:1px solid var(--brd);border-radius:var(--radius);padding:18px}
+.meth-ico{font-size:22px;margin-bottom:8px}
+.meth-title{font-size:13px;font-weight:700;margin-bottom:6px}
+.meth-desc{font-size:12px;color:var(--text2);line-height:1.6}
+.app-footer{border-top:1px solid var(--brd);padding-top:20px;text-align:center}
+.footer-brand{font-size:15px;font-weight:700;color:var(--c2);margin-bottom:5px}
+.footer-txt{font-size:12px;color:var(--text3)}
+@media(max-width:600px){.hero{padding:24px 20px}.hero-title{font-size:26px}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">DM</div>
+    <div class="brand-text"><div class="brand-name">Dropi Metrics</div><div class="brand-sub">Finanzas · Dropshipping</div></div>
+    <button class="sidebar-close" onclick="toggleSidebar()">✕</button>
+  </div>
+  <div class="sidebar-section-label">MÓDULOS</div>
+  <nav class="sidebar-nav">
+    <a class="nav-item active" href="index.html"><span class="nav-icon">⊞</span><span class="nav-label">Inicio</span></a>
+    <a class="nav-item" href="modules/01-costos-fijos.html"><span class="nav-icon">①</span><span class="nav-label">Costos Fijos</span><span class="nav-badge">CF</span></a>
+    <a class="nav-item" href="modules/02-precio-equilibrio.html"><span class="nav-icon">②</span><span class="nav-label">Precio & Equilibrio</span><span class="nav-badge">PV</span></a>
+    <a class="nav-item" href="modules/03-embudo-trafico.html"><span class="nav-icon">③</span><span class="nav-label">Embudo de Tráfico</span><span class="nav-badge">ET</span></a>
+    <a class="nav-item" href="modules/04-estado-resultados.html"><span class="nav-icon">④</span><span class="nav-label">Estado de Resultados</span><span class="nav-badge">P&G</span></a>
+    <a class="nav-item" href="modules/05-dashboard.html"><span class="nav-icon">⑤</span><span class="nav-label">Dashboard Estratégico</span><span class="nav-badge nav-badge-gold">★</span></a>
+  </nav>
+  <div class="sidebar-section-label" style="margin-top:auto">CONFIGURACIÓN</div>
+  <div class="sidebar-config">
+    <div class="config-row">
+      <span class="config-label">País</span>
+      <div class="country-toggle">
+        <button class="ctbtn active" id="btn-col" onclick="setGlobalCountry('COL')">COL</button>
+        <button class="ctbtn" id="btn-ecu" onclick="setGlobalCountry('ECU')">ECU</button>
+      </div>
+    </div>
+    <div class="config-row">
+      <span class="config-label">TRM (COP/USD)</span>
+      <input class="config-input" type="number" id="global-trm" value="4317" min="1">
+    </div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="sidebar-footer-text">Dropi Metrics v1.0</div>
+    <div class="sidebar-footer-sub">Colombia · Ecuador · 2025</div>
+  </div>
+</aside>
+
+<!-- TOPBAR MOBILE -->
+<div class="topbar-mobile">
+  <button class="hamburger" onclick="toggleSidebar()">☰</button>
+  <div class="mobile-brand">Dropi Metrics</div>
+  <div class="mobile-country" id="mobile-country-label">🇨🇴 COL</div>
+</div>
+
+<!-- OVERLAY -->
+<div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- MAIN -->
+<main class="main-content">
+
+  <section class="hero">
+    <div class="hero-eyebrow">Sistema de Decisión Financiera · Dropshipping</div>
+    <h1 class="hero-title">Dropi Metrics</h1>
+    <p class="hero-sub">La herramienta financiera construida por y para dropshippers colombianos. Toma decisiones con datos reales, no con intuición. Sin Excel. Sin internet. Sin instalaciones.</p>
+    <div class="hero-badges">
+      <span class="hbadge">🇨🇴 Colombia</span>
+      <span class="hbadge">🇪🇨 Ecuador</span>
+      <span class="hbadge">📱 Sin internet</span>
+      <span class="hbadge">⚡ TRM dinámico</span>
+      <span class="hbadge">🛡️ Metodología PEF + ABC</span>
+      <span class="hbadge">🎯 Costeo Inverso</span>
+    </div>
+  </section>
+
+  <!-- MODULE CARDS -->
+  <div class="mod-grid">
+
+    <a class="mc" href="modules/01-costos-fijos.html">
+      <div class="mc-num">MÓDULO 01</div>
+      <div class="mc-ico">📊</div>
+      <div class="mc-title">Simulador de Costos Fijos</div>
+      <div class="mc-desc">Activa solo los costos que aplican a tu tienda. Calcula el costo por día, por hora y por pedido entregado en tiempo real según tu volumen histórico.</div>
+      <div class="mc-tags">
+        <span class="mct">Personal operativo</span>
+        <span class="mct">Plataformas & Apps</span>
+        <span class="mct">Servicios</span>
+        <span class="mct">Formación</span>
+      </div>
+      <div class="mc-cta">Abrir módulo →</div>
+    </a>
+
+    <a class="mc" href="modules/02-precio-equilibrio.html">
+      <div class="mc-num">MÓDULO 02</div>
+      <div class="mc-ico">💡</div>
+      <div class="mc-title">Precio de Venta + Punto de Equilibrio</div>
+      <div class="mc-desc">Costeo inverso: el sistema calcula el precio mínimo viable desde tu estructura de costos. Combos x2/x3, escenarios financieros y tabla de equilibrio.</div>
+      <div class="mc-tags">
+        <span class="mct">PVS calculado</span>
+        <span class="mct">Combos x2/x3</span>
+        <span class="mct">Punto equilibrio</span>
+        <span class="mct">3 escenarios</span>
+      </div>
+      <div class="mc-cta">Abrir módulo →</div>
+    </a>
+
+    <a class="mc" href="modules/03-embudo-trafico.html">
+      <div class="mc-num">MÓDULO 03</div>
+      <div class="mc-ico">🔬</div>
+      <div class="mc-title">Embudo de Tráfico</div>
+      <div class="mc-desc">Analiza el recorrido completo desde la inversión hasta el pedido entregado. CPM → CTR → Conversión → Confirmación → Entrega. CPA acumulado en cada etapa.</div>
+      <div class="mc-tags">
+        <span class="mct">CPA por etapa</span>
+        <span class="mct">ROAS & ROI</span>
+        <span class="mct">Benchmarks COL</span>
+        <span class="mct">Diagnóstico auto</span>
+      </div>
+      <div class="mc-cta">Abrir módulo →</div>
+    </a>
+
+    <a class="mc" href="modules/04-estado-resultados.html">
+      <div class="mc-num">MÓDULO 04</div>
+      <div class="mc-ico">📈</div>
+      <div class="mc-title">Estado de Resultados Consolidado</div>
+      <div class="mc-desc">P&G completo para hasta 8 productos simultáneos. Análisis de mezcla, cascada de costos y proyección financiera a 6 meses con crecimiento configurable.</div>
+      <div class="mc-tags">
+        <span class="mct">Hasta 8 productos</span>
+        <span class="mct">Waterfall costos</span>
+        <span class="mct">Proyección 6 meses</span>
+        <span class="mct">Mezcla de productos</span>
+      </div>
+      <div class="mc-cta">Abrir módulo →</div>
+    </a>
+
+    <a class="mc mc-feat" href="modules/05-dashboard.html">
+      <div class="mc-num">MÓDULO 05</div>
+      <div class="mc-ico">⚡</div>
+      <div class="mc-title">Dashboard de Decisión Estratégica</div>
+      <div class="mc-desc">Vista integrada de todos los módulos. Veredicto automático INVERTIR / AJUSTAR / PAUSAR, semáforo de 9 indicadores, score 0–100 y alertas en tiempo real.</div>
+      <div class="mc-tags">
+        <span class="mct mct-feat">INVERTIR / AJUSTAR / PAUSAR</span>
+        <span class="mct">Score 0–100</span>
+        <span class="mct">Semáforo</span>
+        <span class="mct">Alertas</span>
+      </div>
+      <div class="mc-cta">Abrir dashboard →</div>
+    </a>
+
+  </div>
+
+  <!-- METODOLOGÍA -->
+  <div class="sec-title">Metodología que respalda cada módulo</div>
+  <div class="meth-grid">
+    <div class="meth">
+      <div class="meth-ico">🔄</div>
+      <div class="meth-title">Costeo Inverso</div>
+      <div class="meth-desc">El precio no se define desde el mercado — se construye desde los costos reales. Define porcentajes y margen esperado; el sistema calcula el PVS mínimo.</div>
+    </div>
+    <div class="meth">
+      <div class="meth-ico">🛡️</div>
+      <div class="meth-title">Modelo PEF</div>
+      <div class="meth-desc">Prevención · Evaluación · Fallas. Cada pedido no entregado tiene un costo oculto. El sistema cuantifica todos los costos de deficiencia en tu operación.</div>
+    </div>
+    <div class="meth">
+      <div class="meth-ico">📐</div>
+      <div class="meth-title">Costeo ABC</div>
+      <div class="meth-desc">Distribución precisa de costos fijos entre productos activos. Sabes exactamente cuánto le cuesta a cada producto existir en tu tienda.</div>
+    </div>
+    <div class="meth">
+      <div class="meth-ico">🎯</div>
+      <div class="meth-title">Embudo AIDA Financiero</div>
+      <div class="meth-desc">Impresión → clic → visualización → pedido → confirmación → despacho → entrega. CPA acumulado para identificar dónde se destruye valor.</div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <div class="footer-brand">Dropi Metrics</div>
+    <div class="footer-txt">Herramienta de gestión financiera para dropshipping · Colombia & Ecuador · Metodología PEF + ABC + Costeo Inverso</div>
+    <div class="footer-txt" style="margin-top:5px;opacity:.5">v1.0 · 2025 · Joan Torres</div>
+  </footer>
+
+</main>
+
+<script src="js/main.js"></script>
+</body>
+</html>

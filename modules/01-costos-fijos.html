@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 1 — Costos Fijos · Dropi Metrics</title>
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">DM</div>
+    <div class="brand-text"><div class="brand-name">Dropi Metrics</div><div class="brand-sub">Finanzas · Dropshipping</div></div>
+    <button class="sidebar-close" onclick="toggleSidebar()">✕</button>
+  </div>
+  <div class="sidebar-section-label">MÓDULOS</div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="../index.html"><span class="nav-icon">⊞</span><span class="nav-label">Inicio</span></a>
+    <a class="nav-item active" href="01-costos-fijos.html"><span class="nav-icon">①</span><span class="nav-label">Costos Fijos</span><span class="nav-badge">CF</span></a>
+    <a class="nav-item" href="02-precio-equilibrio.html"><span class="nav-icon">②</span><span class="nav-label">Precio & Equilibrio</span><span class="nav-badge">PV</span></a>
+    <a class="nav-item" href="03-embudo-trafico.html"><span class="nav-icon">③</span><span class="nav-label">Embudo de Tráfico</span><span class="nav-badge">ET</span></a>
+    <a class="nav-item" href="04-estado-resultados.html"><span class="nav-icon">④</span><span class="nav-label">Estado de Resultados</span><span class="nav-badge">P&G</span></a>
+    <a class="nav-item" href="05-dashboard.html"><span class="nav-icon">⑤</span><span class="nav-label">Dashboard</span><span class="nav-badge nav-badge-gold">★</span></a>
+  </nav>
+  <div class="sidebar-section-label" style="margin-top:auto">CONFIG</div>
+  <div class="sidebar-config">
+    <div class="config-row"><span class="config-label">País</span>
+      <div class="country-toggle">
+        <button class="ctbtn active" id="btn-col" onclick="setGlobalCountry('COL')">COL</button>
+        <button class="ctbtn" id="btn-ecu" onclick="setGlobalCountry('ECU')">ECU</button>
+      </div>
+    </div>
+    <div class="config-row"><span class="config-label">TRM</span><input class="config-input" type="number" id="global-trm" value="4317" min="1"></div>
+  </div>
+  <div class="sidebar-footer"><div class="sidebar-footer-text">Dropi Metrics v1.0</div></div>
+</aside>
+<div class="topbar-mobile">
+  <button class="hamburger" onclick="toggleSidebar()">☰</button>
+  <div class="mobile-brand">Módulo 1 — Costos Fijos</div>
+  <div class="mobile-country" id="mobile-country-label">🇨🇴 COL</div>
+</div>
+<div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<main class="main-content">
+<div class="module-page">
+
+  <div class="module-header">
+    <div class="mh-num">01</div>
+    <div><div class="mh-title">Simulador de Costos Fijos</div><div class="mh-sub">Activa solo los costos que aplican a tu tienda · Costo por día, hora y pedido</div></div>
+    <a class="back-btn" href="../index.html">← Inicio</a>
+  </div>
+
+  <div class="kpi-strip" id="kpis"></div>
+
+  <!-- PEDIDOS INPUT -->
+  <div class="card">
+    <div class="card-title">📦 Volumen operativo</div>
+    <div class="g3">
+      <div class="field"><label>Promedio pedidos entregados / mes</label><input type="number" id="pedidos" value="500" min="1" oninput="recalc()"><div class="hint">Histórico de los últimos 3 meses</div></div>
+      <div class="field"><label>Días operativos al mes</label><input type="number" id="dias" value="30" min="1" max="31" oninput="recalc()"></div>
+      <div class="field"><label>Horas operativas por día</label><input type="number" id="horas" value="8" min="1" max="24" oninput="recalc()"></div>
+    </div>
+  </div>
+
+  <!-- SECTIONS -->
+  <div id="sections-container"></div>
+
+  <!-- SENSITIVITY TABLE -->
+  <div class="card">
+    <div class="card-title">📈 Tabla de sensibilidad — CF por pedido según volumen</div>
+    <div style="overflow-x:auto"><table class="data-table" id="sens-table"></table></div>
+  </div>
+
+</div>
+</main>
+
+<script src="../js/main.js"></script>
+<script>
+const SECTIONS = [
+  { id:'personal', label:'👥 Personal Operativo', items:[
+    {l:'Publicista',              qty:0, val:0,      u:'Agrupado', n:'Incluye prestaciones si es empleado', on:false},
+    {l:'Diseñador Web',           qty:0, val:0,      u:'Agrupado', n:'Desarrollo y mantenimiento', on:false},
+    {l:'Diseñador Gráfico',       qty:1, val:400000, u:'Agrupado', n:'Creativos para anuncios', on:true},
+    {l:'Trafficker Digital',      qty:1, val:500000, u:'Agrupado', n:'Gestión de campañas Meta / TikTok', on:true},
+    {l:'Gestor de Novedades',     qty:0, val:0,      u:'Agrupado', n:'Seguimiento y gestión de pedidos', on:false},
+    {l:'Confirmador de Pedidos',  qty:0, val:0,      u:'Agrupado', n:'Validación por WhatsApp/llamada', on:false},
+    {l:'Empacador',               qty:0, val:0,      u:'Agrupado', n:'Preparación y despacho', on:false},
+    {l:'Otro personal operativo', qty:0, val:0,      u:'Agrupado', n:'', on:false},
+  ]},
+  { id:'admin', label:'🏢 Gastos Administrativos', items:[
+    {l:'Administrador',       qty:0, val:0, u:'Agrupado', n:'Dirección general', on:false},
+    {l:'Financiero',          qty:0, val:0, u:'Agrupado', n:'Control de costos', on:false},
+    {l:'Talento Humano',      qty:0, val:0, u:'Agrupado', n:'Nómina y bienestar', on:false},
+    {l:'Socio 01 (retiro)',   qty:0, val:0, u:'Agrupado', n:'Remuneración mensual fija', on:false},
+    {l:'Socio 02 (retiro)',   qty:0, val:0, u:'Agrupado', n:'', on:false},
+    {l:'Socio 03 (retiro)',   qty:0, val:0, u:'Agrupado', n:'', on:false},
+    {l:'Otro administrativo', qty:0, val:0, u:'Agrupado', n:'', on:false},
+  ]},
+  { id:'honorarios', label:'⚖️ Honorarios Profesionales', items:[
+    {l:'Contabilidad',  qty:0, val:1000000, u:'Paquete', n:'Facturación, costos, informes', on:false},
+    {l:'Servicio Legal',qty:0, val:1000000, u:'Paquete', n:'Contratos, reglamentos', on:false},
+    {l:'SST',           qty:0, val:1000000, u:'Paquete', n:'Según volumen de empleados', on:false},
+    {l:'Otro honorario',qty:0, val:0,       u:'Paquete', n:'', on:false},
+  ]},
+  { id:'servicios', label:'🔌 Servicios Públicos & Arriendo', items:[
+    {l:'Internet',              qty:1, val:40000,  u:'Factura', n:'Equipo administrativo', on:true},
+    {l:'Paquete Voz-Datos',     qty:1, val:20000,  u:'Factura', n:'Llamadas y WhatsApp', on:true},
+    {l:'Plataforma Tecnología', qty:0, val:0,      u:'Factura', n:'Validar valor según proveedor', on:false},
+    {l:'Energía eléctrica',     qty:1, val:15000,  u:'Factura', n:'Desde hogar o espacio', on:true},
+    {l:'Agua',                  qty:1, val:5000,   u:'Factura', n:'', on:true},
+    {l:'Saneamiento',           qty:1, val:5000,   u:'Factura', n:'', on:true},
+    {l:'Recolección Basuras',   qty:1, val:2000,   u:'Factura', n:'', on:true},
+    {l:'Arriendo / Oficina',    qty:0, val:0,      u:'Factura', n:'Si se arrienda espacio', on:false},
+    {l:'Otro servicio',         qty:0, val:0,      u:'Factura', n:'', on:false},
+  ]},
+  { id:'plataformas', label:'💻 Plataformas & Aplicaciones', items:[
+    {l:'Hosting & Dominio',     qty:1, val:50000,  u:'Factura', n:'', on:true},
+    {l:'Shopify + Releasit',    qty:0, val:150000, u:'Factura', n:'Plan básico + COD', on:false},
+    {l:'WooCommerce / Plugin',  qty:0, val:0,      u:'Factura', n:'', on:false},
+    {l:'GemPages (Landing)',    qty:0, val:120000, u:'Factura', n:'', on:false},
+    {l:'Funnelish',             qty:0, val:0,      u:'Factura', n:'', on:false},
+    {l:'Canva Pro',             qty:1, val:26000,  u:'Factura', n:'Creativos y contenido', on:true},
+    {l:'CapCut Pro',            qty:1, val:28000,  u:'Factura', n:'Videos UGC', on:true},
+    {l:'iCloud / Drive',        qty:1, val:10000,  u:'Factura', n:'Almacenamiento', on:true},
+    {l:'Zoom / Meet',           qty:1, val:38000,  u:'Factura', n:'Reuniones de equipo', on:true},
+    {l:'ChatGPT (OpenAI)',      qty:0, val:0,      u:'Factura', n:'', on:false},
+    {l:'WhatsApp API',          qty:0, val:0,      u:'Factura', n:'Automatización', on:false},
+    {l:'Pancake / CRM',         qty:0, val:0,      u:'Factura', n:'', on:false},
+    {l:'Chatea Pro',            qty:0, val:0,      u:'Factura', n:'', on:false},
+    {l:'Dropkiller / Spy',      qty:0, val:0,      u:'Factura', n:'Research de productos', on:false},
+    {l:'Cloudinary',            qty:0, val:0,      u:'Factura', n:'CDN imágenes', on:false},
+    {l:'Linktree / Bio',        qty:1, val:20000,  u:'Factura', n:'Link en bio redes', on:true},
+    {l:'Essential Countdown',   qty:0, val:22000,  u:'Factura', n:'Urgencia en landing', on:false},
+    {l:'Minea / AdSpy',         qty:0, val:0,      u:'Factura', n:'Espionaje anuncios', on:false},
+    {l:'Otra plataforma',       qty:0, val:0,      u:'Factura', n:'', on:false},
+  ]},
+  { id:'testeos', label:'🧪 Testeo de Productos', items:[
+    {l:'Creativos (imagen/video)',   qty:0, val:0, u:'Und',    n:'Lista de precios', on:false},
+    {l:'Landing page de testeo',     qty:0, val:0, u:'Und',    n:'Lista de precios', on:false},
+    {l:'Pauta para testeo',          qty:0, val:0, u:'Global', n:'Presupuesto de prueba', on:false},
+    {l:'Muestra de producto',        qty:0, val:0, u:'Und',    n:'Para verificar calidad', on:false},
+    {l:'Trafficker (servicio extra)',qty:0, val:0,  u:'Global', n:'Solo si es adicional', on:false},
+    {l:'Otro costo testeo',          qty:0, val:0, u:'Und',    n:'', on:false},
+  ]},
+  { id:'formacion', label:'🎓 Formación, Mentorías & Eventos', items:[
+    {l:'Mentoría Facebook/TikTok', qty:0, val:0, u:'Factura', n:'', on:false},
+    {l:'Mentoría Creativos',       qty:0, val:0, u:'Factura', n:'', on:false},
+    {l:'Mentoría Búsqueda Prods.', qty:0, val:0, u:'Factura', n:'', on:false},
+    {l:'Mentoría Importaciones',   qty:0, val:0, u:'Factura', n:'', on:false},
+    {l:'Mentoría Administrativa',  qty:0, val:0, u:'Factura', n:'', on:false},
+    {l:'Mentoría Financiera',      qty:0, val:0, u:'Factura', n:'', on:false},
+    {l:'EcommDay / Eventos',       qty:0, val:0, u:'Factura', n:'', on:false},
+    {l:'Otras formaciones',        qty:0, val:0, u:'Und',     n:'Cursos, libros, suscripciones', on:false},
+  ]},
+  { id:'otros', label:'🔧 Otros Activos y Gastos', items:[
+    {l:'Renovación / Computador', qty:0, val:0, u:'Cuota',  n:'Amortización mensual', on:false},
+    {l:'Impresora para bodega',   qty:0, val:0, u:'Cuota',  n:'Guías y etiquetas', on:false},
+    {l:'Moto para domicilios',    qty:0, val:0, u:'Cuota',  n:'Logística propia', on:false},
+    {l:'Papelería y empaques',    qty:0, val:0, u:'Global', n:'Materiales de oficina', on:false},
+    {l:'Otro gasto',              qty:0, val:0, u:'Und',    n:'', on:false},
+  ]},
+];
+
+function itemTotal(si, ii) {
+  const it = SECTIONS[si].items[ii];
+  return it.on ? (it.qty||0) * (it.val||0) : 0;
+}
+function sectionTotal(si) {
+  return SECTIONS[si].items.reduce((a,_,i)=>a+itemTotal(si,i),0);
+}
+function grandTotal() {
+  return SECTIONS.reduce((a,_,s)=>a+sectionTotal(s),0);
+}
+
+function renderSections() {
+  const cont = document.getElementById('sections-container');
+  let html = '';
+  SECTIONS.forEach((sec, si) => {
+    const activeCount = sec.items.filter(i=>i.on).length;
+    html += `<div class="card" style="margin-bottom:10px">
+      <div class="card-title" style="cursor:pointer" onclick="toggleSection('sec-body-${sec.id}')">
+        ${sec.label}
+        <span style="margin-left:auto;font-size:11px;color:var(--text3)">${activeCount} activos · ${fmt(sectionTotal(si))} &nbsp;▼</span>
+      </div>
+      <div id="sec-body-${sec.id}" style="${activeCount>0?'':'display:none'}">
+        <div style="overflow-x:auto"><table class="data-table" style="font-size:12px">
+          <thead><tr><th>#</th><th>Concepto</th><th>Cantidad</th><th>Valor Unit.</th><th>Total</th><th>% Part.</th><th>Activo</th></tr></thead>
+          <tbody id="sec-rows-${sec.id}"></tbody>
+        </table></div>
+      </div>
+    </div>`;
+  });
+  cont.innerHTML = html;
+  SECTIONS.forEach((_,si) => renderSectionRows(si));
+}
+
+function toggleSection(id) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = el.style.display === 'none' ? '' : 'none';
+}
+
+function renderSectionRows(si) {
+  const sec = SECTIONS[si];
+  const gt  = grandTotal() || 1;
+  const tbody = document.getElementById('sec-rows-' + sec.id);
+  if (!tbody) return;
+  tbody.innerHTML = sec.items.map((it, ii) => {
+    const tot  = itemTotal(si, ii);
+    const pct2 = (tot / gt * 100).toFixed(1);
+    return `<tr style="opacity:${it.on?1:0.5}">
+      <td style="color:var(--text3)">${ii+1}</td>
+      <td style="text-align:left">${it.l}${it.n?`<div style="font-size:10px;color:var(--text3);font-style:italic">${it.n}</div>`:''}</td>
+      <td><input type="number" value="${it.qty}" min="0" step="1"
+           style="width:70px;padding:4px 6px;border:1px solid var(--brd);border-radius:5px;font-size:12px;background:var(--c4)"
+           oninput="SECTIONS[${si}].items[${ii}].qty=parseFloat(this.value)||0;recalc()"></td>
+      <td><input type="number" value="${it.val}" min="0"
+           style="width:100px;padding:4px 6px;border:1px solid var(--brd);border-radius:5px;font-size:12px;background:var(--c4)"
+           oninput="SECTIONS[${si}].items[${ii}].val=parseFloat(this.value)||0;recalc()"></td>
+      <td style="font-weight:600;color:${it.on?'var(--c2)':'var(--text3)'}">${fmtCOP(tot)}</td>
+      <td><span class="tag ${parseFloat(pct2)>20?'tag-r':parseFloat(pct2)>10?'tag-o':'tag-g'}">${pct2}%</span></td>
+      <td><button onclick="SECTIONS[${si}].items[${ii}].on=!SECTIONS[${si}].items[${ii}].on;renderSections();recalc()"
+           style="padding:3px 10px;border-radius:10px;border:none;cursor:pointer;font-size:11px;font-weight:700;
+                  background:${it.on?'var(--ok)':'#ddd'};color:${it.on?'#fff':'#666'}">${it.on?'ON':'OFF'}</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function recalc() {
+  const gt   = grandTotal();
+  const ped  = v('pedidos') || 1;
+  const dias = v('dias')    || 30;
+  const hrs  = v('horas')   || 8;
+  const cfPed = gt / ped;
+  const cfDia = gt / dias;
+  const cfHra = cfDia / hrs;
+
+  SECTIONS.forEach((_,si) => renderSectionRows(si));
+
+  document.getElementById('kpis').innerHTML =
+    kpiHTML('Total CF Mensual',   fmt(gt),     `${SECTIONS.reduce((a,s)=>a+s.items.filter(i=>i.on).length,0)} rubros activos`, 'neu') +
+    kpiHTML('CF por Día',          fmt(cfDia),  `÷ ${dias} días`, 'neu') +
+    kpiHTML('CF por Hora',         fmt(cfHra),  `÷ ${hrs} horas/día`, 'neu') +
+    kpiHTML('CF por Pedido',       fmt(cfPed),  `${ped} pedidos/mes`, cfPed>20000?'bad':cfPed>10000?'warn':'ok') +
+    kpiHTML('Personal',            fmt(sectionTotal(0)), '', 'neu') +
+    kpiHTML('Plataformas',         fmt(sectionTotal(4)), '', 'neu');
+
+  // Sensitivity table
+  const vols = [100,200,300,400,500,700,1000,1500,2000,3000,5000];
+  let tbl = `<thead><tr><th>Pedidos/mes</th><th>CF por pedido</th><th>CF por pedido (USD)</th><th>Diferencia vs actual</th></tr></thead><tbody>`;
+  vols.forEach(vol => {
+    const cfV  = gt / vol;
+    const diff = cfV - cfPed;
+    const isMe = Math.abs(vol - ped) < 50;
+    tbl += `<tr class="${isMe?'hi':''}"><td>${vol.toLocaleString('es-CO')}</td>
+      <td>${fmtCOP(cfV)}</td>
+      <td>$ ${(cfV / (window.DM.trm||4317)).toFixed(2)} USD</td>
+      <td style="color:${diff>0?'var(--del)':diff<0?'var(--ok)':'var(--text3)'}">${diff>0?'+':''}${fmtCOP(diff)}</td></tr>`;
+  });
+  tbl += '</tbody>';
+  document.getElementById('sens-table').innerHTML = tbl;
+
+  // Expose for other modules
+  window.DM.cfTotal = gt;
+  window.DM.cfPedido = cfPed;
+}
+
+renderSections();
+</script>
+</body>
+</html>

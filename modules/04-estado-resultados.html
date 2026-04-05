@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 4 — Estado de Resultados · Dropi Metrics</title>
+<link rel="stylesheet" href="../css/main.css">
+<style>
+.prod-card{background:var(--c4);border:1px solid var(--c5);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:8px}
+.prod-card.inactive{background:#F5F5F5;border-color:var(--brd);opacity:.7}
+.prod-hdr{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.prod-num{width:26px;height:26px;border-radius:50%;background:var(--c1);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.prod-name-inp{flex:1;min-width:120px;padding:5px 8px;border:1px solid var(--brd);border-radius:6px;font-size:13px;background:#fff}
+.prod-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.prod-field label{font-size:11px;color:var(--text3);display:block;margin-bottom:2px}
+.prod-field input{width:100%;padding:4px 7px;border:1px solid var(--brd);border-radius:5px;font-size:12px;background:#fff}
+.add-prod-btn{width:100%;padding:10px;border:2px dashed var(--brd);border-radius:var(--radius-sm);background:transparent;color:var(--text3);cursor:pointer;font-size:13px;transition:all .15s}
+.add-prod-btn:hover{border-color:var(--c1);color:var(--c1)}
+.tog-on{padding:3px 10px;border-radius:10px;border:none;cursor:pointer;font-size:11px;font-weight:700;background:var(--ok);color:#fff}
+.tog-off{padding:3px 10px;border-radius:10px;border:none;cursor:pointer;font-size:11px;font-weight:700;background:#DDD;color:#666}
+.del-btn{padding:3px 8px;border-radius:6px;border:1px solid var(--brd);background:transparent;color:var(--text3);cursor:pointer;font-size:11px}
+.del-btn:hover{border-color:var(--del);color:var(--del)}
+</style>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><div class="brand-icon">DM</div><div class="brand-text"><div class="brand-name">Dropi Metrics</div><div class="brand-sub">Finanzas · Dropshipping</div></div><button class="sidebar-close" onclick="toggleSidebar()">✕</button></div>
+  <div class="sidebar-section-label">MÓDULOS</div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="../index.html"><span class="nav-icon">⊞</span><span class="nav-label">Inicio</span></a>
+    <a class="nav-item" href="01-costos-fijos.html"><span class="nav-icon">①</span><span class="nav-label">Costos Fijos</span><span class="nav-badge">CF</span></a>
+    <a class="nav-item" href="02-precio-equilibrio.html"><span class="nav-icon">②</span><span class="nav-label">Precio & Equilibrio</span><span class="nav-badge">PV</span></a>
+    <a class="nav-item" href="03-embudo-trafico.html"><span class="nav-icon">③</span><span class="nav-label">Embudo de Tráfico</span><span class="nav-badge">ET</span></a>
+    <a class="nav-item active" href="04-estado-resultados.html"><span class="nav-icon">④</span><span class="nav-label">Estado de Resultados</span><span class="nav-badge">P&amp;G</span></a>
+    <a class="nav-item" href="05-dashboard.html"><span class="nav-icon">⑤</span><span class="nav-label">Dashboard</span><span class="nav-badge nav-badge-gold">★</span></a>
+  </nav>
+  <div class="sidebar-section-label" style="margin-top:auto">CONFIG</div>
+  <div class="sidebar-config">
+    <div class="config-row"><span class="config-label">País</span><div class="country-toggle"><button class="ctbtn active" id="btn-col" onclick="setGlobalCountry('COL')">COL</button><button class="ctbtn" id="btn-ecu" onclick="setGlobalCountry('ECU')">ECU</button></div></div>
+    <div class="config-row"><span class="config-label">TRM</span><input class="config-input" type="number" id="global-trm" value="4317" min="1"></div>
+  </div>
+  <div class="sidebar-footer"><div class="sidebar-footer-text">Dropi Metrics v1.0</div></div>
+</aside>
+<div class="topbar-mobile"><button class="hamburger" onclick="toggleSidebar()">☰</button><div class="mobile-brand">Módulo 4 — Estado de Resultados</div><div class="mobile-country" id="mobile-country-label">🇨🇴 COL</div></div>
+<div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<main class="main-content">
+<div class="module-page">
+  <div class="module-header">
+    <div class="mh-num">04</div>
+    <div><div class="mh-title">Estado de Resultados Consolidado</div><div class="mh-sub">Hasta 8 productos · P&amp;G · Mezcla · Cascada · Proyección 6 meses</div></div>
+    <a class="back-btn" href="../index.html">← Inicio</a>
+  </div>
+
+  <div class="mod-tabs">
+    <button class="mod-tab active" onclick="showModTab(0)">Productos & datos</button>
+    <button class="mod-tab" onclick="showModTab(1)">P&amp;G consolidado</button>
+    <button class="mod-tab" onclick="showModTab(2)">Mezcla de productos</button>
+    <button class="mod-tab" onclick="showModTab(3)">Cascada de costos</button>
+    <button class="mod-tab" onclick="showModTab(4)">Proyección 6 meses</button>
+  </div>
+
+  <!-- TAB 0 -->
+  <div class="mod-panel active">
+    <div class="card">
+      <div class="card-title">📦 Productos activos <span style="font-size:11px;color:var(--text3);font-weight:400;margin-left:auto">Máximo 8 productos</span></div>
+      <div id="prod-list"></div>
+      <button class="add-prod-btn" onclick="addProd()">+ Agregar producto</button>
+    </div>
+    <div class="card">
+      <div class="card-title">🏢 Costos fijos y gastos generales</div>
+      <div class="g3">
+        <div class="field"><label>Total costos fijos mensuales</label><input type="number" id="cf_total" value="900000" oninput="recalc()"><div class="hint">Del simulador de costos fijos</div></div>
+        <div class="field"><label>% Impuesto de renta</label><input type="number" id="pct_renta" value="0" oninput="recalc()"></div>
+        <div class="field"><label>Otros gastos no operativos</label><input type="number" id="otros_gastos" value="0" oninput="recalc()"></div>
+      </div>
+    </div>
+    <div class="kpi-strip" id="kpis-resumen"></div>
+  </div>
+
+  <!-- TAB 1 -->
+  <div class="mod-panel">
+    <div class="card"><div class="card-title">Estado de Resultados mensual</div><div style="overflow-x:auto"><table class="data-table" id="pyg-table"></table></div></div>
+  </div>
+
+  <!-- TAB 2 -->
+  <div class="mod-panel">
+    <div class="card"><div class="card-title">Aporte de cada producto</div><div style="overflow-x:auto"><table class="data-table" id="mix-table"></table></div></div>
+    <div class="card"><div class="card-title">Distribución de ventas por producto</div><div id="mix-bars"></div></div>
+  </div>
+
+  <!-- TAB 3 -->
+  <div class="mod-panel">
+    <div class="card"><div class="card-title">Cascada de costos — ¿cómo se consume cada peso de ingreso?</div><div id="waterfall"></div></div>
+    <div class="card"><div class="card-title">Estructura porcentual sobre ventas</div><div id="estructura-pct"></div></div>
+  </div>
+
+  <!-- TAB 4 -->
+  <div class="mod-panel">
+    <div class="card">
+      <div class="card-title">Proyección a 6 meses</div>
+      <div class="g3" style="margin-bottom:12px">
+        <div class="field"><label>% Crecimiento mensual ventas</label><input type="number" id="crec_ventas" value="10" oninput="recalc()"></div>
+        <div class="field"><label>% Crecimiento mensual CF</label><input type="number" id="crec_cf" value="3" oninput="recalc()"></div>
+        <div class="field"><label>Mes de inicio</label>
+          <select id="mes_inicio" onchange="recalc()">
+            <option value="0">Enero</option><option value="1">Febrero</option><option value="2">Marzo</option>
+            <option value="3" selected>Abril</option><option value="4">Mayo</option><option value="5">Junio</option>
+            <option value="6">Julio</option><option value="7">Agosto</option><option value="8">Septiembre</option>
+            <option value="9">Octubre</option><option value="10">Noviembre</option><option value="11">Diciembre</option>
+          </select>
+        </div>
+      </div>
+      <div style="overflow-x:auto"><table class="data-table" id="proj-table"></table></div>
+    </div>
+    <div class="card"><div class="card-title">Evolución de la utilidad neta</div><div id="proj-bars"></div></div>
+  </div>
+</div>
+</main>
+
+<script src="../js/main.js"></script>
+<script>
+var products=[
+  {id:1,name:"Masajeador Corporal",on:true,pvp:129900,pedEnt:45,cp:56000,flete:9000,flDevPct:20,full:2000,fuDevPct:20,adm:1800,pPub:20,pCom:3,pPop:5,pPas:0},
+  {id:2,name:"Cepillo Facial",on:true,pvp:99900,pedEnt:30,cp:32000,flete:9000,flDevPct:20,full:2000,fuDevPct:20,adm:1800,pPub:20,pCom:3,pPop:5,pPas:0},
+  {id:3,name:"Kit Skin Care",on:false,pvp:119900,pedEnt:0,cp:35000,flete:9000,flDevPct:20,full:2000,fuDevPct:20,adm:1800,pPub:20,pCom:3,pPop:5,pPas:0},
+];
+var nextId=4;
+var MESES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+var BAR_COLORS=["#1565C0","#1B5E20","#E65100","#6A1B9A","#B71C1C","#00695C","#F57F17","#37474F"];
+
+function pfInp(pid,field,val){
+  return `<input type="number" value="${val}" oninput="updP(${pid},'${field}',this.value)" style="width:100%;padding:4px 7px;border:1px solid var(--brd);border-radius:5px;font-size:12px;background:#fff">`;
+}
+function renderProducts(){
+  document.getElementById("prod-list").innerHTML=products.map((p,i)=>`
+    <div class="prod-card ${p.on?"":"inactive"}">
+      <div class="prod-hdr">
+        <div class="prod-num">${i+1}</div>
+        <input class="prod-name-inp" value="${p.name}" oninput="updP(${p.id},'name',this.value)">
+        <button class="${p.on?"tog-on":"tog-off"}" onclick="togP(${p.id})">${p.on?"Activo":"Inactivo"}</button>
+        ${products.length>1?`<button class="del-btn" onclick="delP(${p.id})">✕</button>`:""}
+      </div>
+      <div class="prod-fields">
+        <div class="prod-field"><label>PVP</label>${pfInp(p.id,"pvp",p.pvp)}</div>
+        <div class="prod-field"><label>Pedidos/mes</label>${pfInp(p.id,"pedEnt",p.pedEnt)}</div>
+        <div class="prod-field"><label>Costo proveedor</label>${pfInp(p.id,"cp",p.cp)}</div>
+        <div class="prod-field"><label>Flete envío</label>${pfInp(p.id,"flete",p.flete)}</div>
+        <div class="prod-field"><label>% Flete dev.</label>${pfInp(p.id,"flDevPct",p.flDevPct)}</div>
+        <div class="prod-field"><label>Fulfillment</label>${pfInp(p.id,"full",p.full)}</div>
+        <div class="prod-field"><label>% Full dev.</label>${pfInp(p.id,"fuDevPct",p.fuDevPct)}</div>
+        <div class="prod-field"><label>CF/pedido</label>${pfInp(p.id,"adm",p.adm)}</div>
+        <div class="prod-field"><label>% Publicidad</label>${pfInp(p.id,"pPub",p.pPub)}</div>
+        <div class="prod-field"><label>% Comisión</label>${pfInp(p.id,"pCom",p.pCom)}</div>
+        <div class="prod-field"><label>% Popup</label>${pfInp(p.id,"pPop",p.pPop)}</div>
+        <div class="prod-field"><label>% Pasarela</label>${pfInp(p.id,"pPas",p.pPas)}</div>
+      </div>
+    </div>`).join("");
+}
+function updP(id,field,val){const p=products.find(x=>x.id===id);if(p)p[field]=field==="name"?val:(parseFloat(val)||0);recalc();}
+function togP(id){const p=products.find(x=>x.id===id);if(p)p.on=!p.on;renderProducts();recalc();}
+function delP(id){products=products.filter(x=>x.id!==id);renderProducts();recalc();}
+function addProd(){
+  if(products.length>=8)return;
+  products.push({id:nextId++,name:"Producto "+nextId,on:true,pvp:99900,pedEnt:20,cp:30000,flete:9000,flDevPct:20,full:2000,fuDevPct:20,adm:1800,pPub:20,pCom:3,pPop:5,pPas:0});
+  renderProducts();recalc();
+}
+function calcP(p){
+  if(!p.on||p.pedEnt<=0)return null;
+  const flDev=p.flete*p.flDevPct/100,fuDev=p.full*p.fuDevPct/100;
+  const costoBase=p.cp+p.flete+flDev+p.full+fuDev+p.adm;
+  const pubV=p.pvp*p.pPub/100,comV=p.pvp*p.pCom/100,popV=p.pvp*p.pPop/100,pasV=p.pvp*p.pPas/100;
+  const totUnit=costoBase+pubV+comV+popV+pasV;
+  const margenUnit=p.pvp-totUnit,pctMar=p.pvp>0?margenUnit/p.pvp*100:0;
+  const ventas=p.pvp*p.pedEnt,mb=(p.pvp-p.cp-p.flete-flDev-p.full-fuDev)*p.pedEnt;
+  const utilOp=margenUnit*p.pedEnt;
+  return{ventas,mb,utilOp,margenUnit,pctMar,totUnit,
+    cpT:p.cp*p.pedEnt,flT:p.flete*p.pedEnt,flDT:flDev*p.pedEnt,
+    fuT:p.full*p.pedEnt,fuDT:fuDev*p.pedEnt,admT:p.adm*p.pedEnt,
+    pubT:pubV*p.pedEnt,comT:comV*p.pedEnt,popT:popV*p.pedEnt,pasT:pasV*p.pedEnt,ped:p.pedEnt,pvp:p.pvp};
+}
+function sum(arr,key){return arr.reduce((a,r)=>a+(r?r[key]||0:0),0);}
+function recalc(){
+  const cfTotal=v("cf_total"),pRenta=v("pct_renta")/100,otrosG=v("otros_gastos");
+  const activos=products.filter(p=>p.on&&p.pedEnt>0);
+  const res=activos.map(calcP);
+  const totV=sum(res,"ventas"),totMB=sum(res,"mb"),totUO=sum(res,"utilOp");
+  const totPed=sum(res,"ped");
+  const utilAntes=totUO-cfTotal-otrosG;
+  const impRenta=utilAntes>0?utilAntes*pRenta:0;
+  const utilNeta=utilAntes-impRenta;
+  const pctMB=totV>0?totMB/totV*100:0,pctUN=totV>0?utilNeta/totV*100:0;
+  // KPIs
+  document.getElementById("kpis-resumen").innerHTML=
+    kpiHTML("Ventas totales",fmt(totV),"","")+
+    kpiHTML("Margen bruto",fmt(totMB),fmtN(pctMB,1)+"%",pctMB>=30?"ok":pctMB>=20?"warn":"bad")+
+    kpiHTML("Utilidad operativa",fmt(totUO),"",totUO>0?"ok":"bad")+
+    kpiHTML("Utilidad neta",fmt(utilNeta),fmtN(pctUN,1)+"%",utilNeta>0?"ok":utilAntes>0?"warn":"bad")+
+    kpiHTML("Pedidos totales",totPed,"","neu")+
+    kpiHTML("Prods. activos",activos.length,"","neu");
+  // PYG
+  const cols=activos.map(p=>p.name).concat(["TOTAL"]);
+  let hdr=`<thead><tr><th>Concepto</th>${cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead>`;
+  function pRow(lbl,vals,cls,indent){
+    return `<tr class="${cls||""}"><td style="${indent?"padding-left:22px;color:var(--text3)":"font-weight:500"}">${lbl}</td>${vals.map(vv=>`<td>${fmt(vv)}</td>`).join("")}</tr>`;
+  }
+  function secHdr(lbl){return `<tr><td colspan="${cols.length+1}" style="background:var(--c4);color:var(--c2);font-size:11px;font-weight:700;padding:5px 12px;text-transform:uppercase;letter-spacing:.5px">${lbl}</td></tr>`;}
+  let pyg=hdr+"<tbody>";
+  pyg+=secHdr("INGRESOS")+pRow("Ventas brutas",res.map(r=>r.ventas).concat([totV]),"hi");
+  pyg+=secHdr("COSTO DE VENTAS");
+  pyg+=pRow("Costo proveedor",res.map(r=>r.cpT).concat([sum(res,"cpT")]),"",true);
+  pyg+=pRow("Flete envío",res.map(r=>r.flT).concat([sum(res,"flT")]),"",true);
+  pyg+=pRow("Flete devolución",res.map(r=>r.flDT).concat([sum(res,"flDT")]),"",true);
+  pyg+=pRow("Fulfillment envío",res.map(r=>r.fuT).concat([sum(res,"fuT")]),"",true);
+  pyg+=pRow("Fulfillment dev.",res.map(r=>r.fuDT).concat([sum(res,"fuDT")]),"",true);
+  pyg+=pRow("Margen bruto",res.map(r=>r.mb).concat([totMB]),"hi");
+  pyg+=secHdr("GASTOS OPERATIVOS VARIABLES");
+  pyg+=pRow("CF/pedido (admin.)",res.map(r=>r.admT).concat([sum(res,"admT")]),"",true);
+  pyg+=pRow("Publicidad",res.map(r=>r.pubT).concat([sum(res,"pubT")]),"",true);
+  pyg+=pRow("Comisiones",res.map(r=>r.comT).concat([sum(res,"comT")]),"",true);
+  pyg+=pRow("Descuentos popup",res.map(r=>r.popT).concat([sum(res,"popT")]),"",true);
+  pyg+=pRow("Utilidad operativa productos",res.map(r=>r.utilOp).concat([totUO]),"hi");
+  pyg+=secHdr("COSTOS FIJOS EMPRESA");
+  pyg+=`<tr><td style="padding-left:22px;color:var(--text3)">Total costos fijos</td>${activos.map(()=>`<td style="color:var(--text3)">—</td>`).join("")}<td>${fmt(cfTotal)}</td></tr>`;
+  pyg+=`<tr><td style="padding-left:22px;color:var(--text3)">Otros gastos</td>${activos.map(()=>`<td style="color:var(--text3)">—</td>`).join("")}<td>${fmt(otrosG)}</td></tr>`;
+  pyg+=`<tr class="total-row"><td>Utilidad antes de impuestos</td>${activos.map(()=>`<td>—</td>`).join("")}<td>${fmt(utilAntes)}</td></tr>`;
+  if(pRenta>0)pyg+=`<tr><td style="padding-left:22px;color:var(--text3)">Impuesto renta (${fmtN(v("pct_renta"),0)}%)</td>${activos.map(()=>`<td>—</td>`).join("")}<td>${fmt(impRenta)}</td></tr>`;
+  pyg+=`<tr style="background:var(--c3);color:#fff"><td style="font-size:14px;font-weight:700">UTILIDAD NETA</td>${activos.map(()=>`<td>—</td>`).join("")}<td style="font-size:14px;font-weight:700;color:${utilNeta>=0?"#81C784":"#EF9A9A"}">${fmt(utilNeta)}</td></tr>`;
+  document.getElementById("pyg-table").innerHTML=pyg+"</tbody>";
+  // MIX
+  let mHdr=`<thead><tr><th>Producto</th><th>Pedidos</th><th>Ventas</th><th>% Ventas</th><th>Margen bruto</th><th>% MB</th><th>Util. operativa</th><th>% UO</th><th>Margen/pedido</th></tr></thead><tbody>`;
+  res.forEach((r,i)=>{
+    const p=activos[i],pV=totV>0?r.ventas/totV*100:0,pMB=r.ventas>0?r.mb/r.ventas*100:0,pUO=r.ventas>0?r.utilOp/r.ventas*100:0;
+    mHdr+=`<tr><td>${p.name}</td><td>${r.ped}</td><td>${fmt(r.ventas)}</td><td>${fmtN(pV,1)}%</td><td>${fmt(r.mb)}</td>
+      <td><span class="tag ${pMB>=35?"tag-g":pMB>=20?"tag-o":"tag-r"}">${fmtN(pMB,1)}%</span></td>
+      <td style="color:${r.utilOp>0?"var(--ok)":"var(--del)"};font-weight:600">${fmt(r.utilOp)}</td>
+      <td><span class="tag ${pUO>=15?"tag-g":pUO>=5?"tag-o":"tag-r"}">${fmtN(pUO,1)}%</span></td>
+      <td style="font-weight:600">${fmt(r.margenUnit)}</td></tr>`;
+  });
+  mHdr+=`<tr class="hi"><td>TOTAL</td><td>${totPed}</td><td>${fmt(totV)}</td><td>100%</td><td>${fmt(totMB)}</td>
+    <td>${fmtN(pctMB,1)}%</td><td style="color:${totUO>0?"var(--ok)":"var(--del)"};font-weight:700">${fmt(totUO)}</td>
+    <td>${fmtN(totV>0?totUO/totV*100:0,1)}%</td><td>—</td></tr></tbody>`;
+  document.getElementById("mix-table").innerHTML=mHdr;
+  // Mix bars
+  const mxV=Math.max(...res.map(r=>r.ventas),1);
+  document.getElementById("mix-bars").innerHTML=res.map((r,i)=>{
+    const pV=totV>0?r.ventas/totV*100:0,pMBr=r.ventas>0?r.mb/r.ventas*100:0;
+    return barHTML(activos[i].name+" ("+fmtN(pV,0)+"%)",pV,BAR_COLORS[i],"MB "+fmtN(pMBr,1)+"%");
+  }).join("");
+  // Waterfall
+  const cpTot=sum(res,"cpT"),flTot=sum(res,"flT")+sum(res,"flDT"),fuTot=sum(res,"fuT")+sum(res,"fuDT");
+  const admTot=sum(res,"admT"),pubTot=sum(res,"pubT"),comPopTot=sum(res,"comT")+sum(res,"popT")+sum(res,"pasT");
+  const wfItems=[
+    {l:"Ventas brutas",v:totV,c:"#1565C0"},{l:"(-) Costo proveedor",v:-cpTot,c:"#B71C1C"},
+    {l:"(-) Flete+fulfillment",v:-flTot-fuTot,c:"#C62828"},{l:"= Margen bruto",v:totMB,c:"#1976D2"},
+    {l:"(-) CF/pedido admin.",v:-admTot,c:"#E65100"},{l:"(-) Publicidad",v:-pubTot,c:"#F57C00"},
+    {l:"(-) Comisiones+desc.",v:-comPopTot,c:"#FFA000"},{l:"= Utilidad operativa",v:totUO,c:"#2E7D32"},
+    {l:"(-) Costos fijos empresa",v:-cfTotal,c:"#555"},{l:"(-) Otros gastos",v:-otrosG,c:"#777"},
+    {l:"(-) Impuesto renta",v:-impRenta,c:"#999"},{l:"= Utilidad neta",v:utilNeta,c:utilNeta>=0?"#1B5E20":"#B71C1C"},
+  ].filter(i=>Math.abs(i.v)>0);
+  document.getElementById("waterfall").innerHTML=wfItems.map(it=>wfHTML(it.l,it.v,totV,it.c,it.l.startsWith("="))).join("");
+  // Estructura %
+  const eStr=[
+    {l:"Costo proveedor",v:cpTot,c:"#1565C0"},{l:"Flete+devoluciones",v:flTot,c:"#1976D2"},
+    {l:"Fulfillment total",v:fuTot,c:"#1E88E5"},{l:"CF/pedido admin.",v:admTot,c:"#5C6BC0"},
+    {l:"Publicidad",v:pubTot,c:"#E65100"},{l:"Comisiones+desc.",v:comPopTot,c:"#F57C00"},
+    {l:"Costos fijos empresa",v:cfTotal,c:"#37474F"},{l:"Impuesto renta",v:impRenta,c:"#999"},
+    {l:"Utilidad neta",v:utilNeta,c:"#1B5E20"},
+  ];
+  document.getElementById("estructura-pct").innerHTML=eStr.map(it=>{
+    const p=totV>0?it.v/totV*100:0;
+    return `<div class="rr"><span class="rrl">${it.l}</span><span class="rrv" style="color:${it.c}">${fmt(it.v)} <span class="tag" style="background:${it.c}22;color:${it.c}">${fmtN(p,1)}%</span></span></div>`;
+  }).join("");
+  // Proyección
+  const inicio=parseInt(document.getElementById("mes_inicio").value)||3;
+  const crecV=1+v("crec_ventas")/100,crecCF=1+v("crec_cf")/100;
+  let projHdr=`<thead><tr><th>Mes</th><th>Ventas</th><th>Margen bruto</th><th>% MB</th><th>CF total</th><th>Util. neta</th><th>% UN</th><th>ROI CF</th></tr></thead><tbody>`;
+  let projBars="",maxU=1;
+  const projData=[];
+  for(let m=0;m<6;m++){
+    const fV=Math.pow(crecV,m),fCF=Math.pow(crecCF,m);
+    const pV=totV*fV,pMB=totMB*fV,pUO=totUO*fV,pCF=(cfTotal+otrosG)*fCF;
+    const pUN=pUO-pCF;
+    const ppMB=pV>0?pMB/pV*100:0,ppUN=pV>0?pUN/pV*100:0,roi=pCF>0?pUN/pCF*100:0;
+    projData.push({mes:MESES[(inicio+m)%12],v:pV,mb:pMB,cf:pCF,un:pUN,ppMB,ppUN,roi});
+    maxU=Math.max(maxU,Math.abs(pUN));
+    projHdr+=`<tr><td>${MESES[(inicio+m)%12]}</td><td>${fmt(pV)}</td><td>${fmt(pMB)}</td>
+      <td><span class="tag ${ppMB>=30?"tag-g":"tag-o"}">${fmtN(ppMB,1)}%</span></td>
+      <td>${fmt(pCF)}</td>
+      <td style="font-weight:700;color:${pUN>=0?"var(--ok)":"var(--del)"}">${fmt(pUN)}</td>
+      <td>${fmtN(ppUN,1)}%</td>
+      <td style="color:${roi>=100?"var(--ok)":roi>=50?"var(--warn)":"var(--del)"}">${fmtN(roi,0)}%</td></tr>`;
+  }
+  document.getElementById("proj-table").innerHTML=projHdr+"</tbody>";
+  projBars=projData.map(pd=>{
+    const pct2=Math.min(100,Math.max(2,Math.abs(pd.un)/maxU*100));
+    return`<div class="wf-row"><div class="wf-lbl">${pd.mes}</div>
+      <div class="wf-track" style="height:22px"><div class="wf-fill" style="width:${pct2}%;background:${pd.un>=0?"#1B5E20":"#B71C1C"};height:22px">${pct2>15?fmt(pd.un):""}</div></div>
+      <div class="wf-val" style="color:${pd.un>=0?"var(--ok)":"var(--del)"}">${fmt(pd.un)}</div></div>`;
+  }).join("");
+  document.getElementById("proj-bars").innerHTML=projBars;
+}
+
+renderProducts();
+</script>
+</body>
+</html>

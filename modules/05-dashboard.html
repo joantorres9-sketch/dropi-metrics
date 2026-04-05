@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Estratégico · Dropi Metrics</title>
+<link rel="stylesheet" href="../css/main.css">
+<style>
+.dash-grid{display:grid;grid-template-columns:300px 1fr;gap:12px;align-items:start}
+.cfg-tabs{display:flex;gap:2px;margin-bottom:10px;background:var(--c4);border-radius:6px;padding:3px}
+.cfg-tab{flex:1;padding:6px 4px;text-align:center;border-radius:5px;cursor:pointer;font-size:11px;font-weight:600;color:var(--text3);border:none;background:transparent;transition:all .15s}
+.cfg-tab.active{background:#fff;color:var(--c1);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.cfg-panel{display:none}.cfg-panel.active{display:block}
+.verdict-banner{border-radius:var(--radius);padding:14px 18px;margin-bottom:12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.vb-icon{font-size:28px;flex-shrink:0}
+.vb-body{flex:1;min-width:200px}
+.vb-title{font-size:15px;font-weight:700;margin-bottom:3px}
+.vb-text{font-size:12px;line-height:1.6;opacity:.9}
+.vb-badge{padding:8px 18px;border-radius:20px;font-size:13px;font-weight:700;white-space:nowrap;flex-shrink:0}
+.sem-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;background:var(--c4);margin-bottom:5px}
+.sem-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.sem-name{flex:1;font-size:12px}
+.sem-val{font-size:12px;font-weight:700}
+.sem-ref{font-size:10px;color:var(--text3);margin-left:2px}
+.mf-row{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.mf-lbl{width:105px;font-size:11px;color:var(--text2);text-align:right;flex-shrink:0}
+.mf-bar{flex:1;height:18px;background:#EEF0F4;border-radius:3px;overflow:hidden;position:relative}
+.mf-fill{height:100%;border-radius:3px;display:flex;align-items:center;padding:0 5px;font-size:10px;font-weight:700;color:#fff}
+.mf-num{min-width:50px;text-align:right;font-size:10px;font-weight:600;color:var(--text2)}
+.alert-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;font-size:12px;margin-bottom:5px}
+.alert-icon{width:18px;text-align:center;font-size:13px;flex-shrink:0}
+.alert-text{flex:1}
+.alert-val{font-weight:700;font-size:11px}
+.a-ok{background:var(--okl)}.a-warn{background:var(--warnl)}.a-bad{background:var(--dell)}
+.score-circle{width:80px;height:80px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 10px;border:3px solid}
+.score-num{font-size:26px;font-weight:800;line-height:1}
+.score-lbl{font-size:10px;color:var(--text3);margin-top:1px}
+.esc-mini{border-radius:var(--radius-sm);padding:10px;border:1px solid var(--brd);text-align:center}
+.esc-title{font-size:11px;font-weight:700;margin-bottom:6px}
+.esc-val{font-size:16px;font-weight:700;margin-bottom:2px}
+.esc-sub{font-size:10px;color:var(--text3)}
+@media(max-width:900px){.dash-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><div class="brand-icon">DM</div><div class="brand-text"><div class="brand-name">Dropi Metrics</div><div class="brand-sub">Finanzas · Dropshipping</div></div><button class="sidebar-close" onclick="toggleSidebar()">✕</button></div>
+  <div class="sidebar-section-label">MÓDULOS</div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="../index.html"><span class="nav-icon">⊞</span><span class="nav-label">Inicio</span></a>
+    <a class="nav-item" href="01-costos-fijos.html"><span class="nav-icon">①</span><span class="nav-label">Costos Fijos</span><span class="nav-badge">CF</span></a>
+    <a class="nav-item" href="02-precio-equilibrio.html"><span class="nav-icon">②</span><span class="nav-label">Precio & Equilibrio</span><span class="nav-badge">PV</span></a>
+    <a class="nav-item" href="03-embudo-trafico.html"><span class="nav-icon">③</span><span class="nav-label">Embudo de Tráfico</span><span class="nav-badge">ET</span></a>
+    <a class="nav-item" href="04-estado-resultados.html"><span class="nav-icon">④</span><span class="nav-label">Estado de Resultados</span><span class="nav-badge">P&amp;G</span></a>
+    <a class="nav-item active" href="05-dashboard.html"><span class="nav-icon">⑤</span><span class="nav-label">Dashboard</span><span class="nav-badge nav-badge-gold">★</span></a>
+  </nav>
+  <div class="sidebar-section-label" style="margin-top:auto">CONFIG</div>
+  <div class="sidebar-config">
+    <div class="config-row"><span class="config-label">País</span><div class="country-toggle"><button class="ctbtn active" id="btn-col" onclick="setGlobalCountry('COL')">COL</button><button class="ctbtn" id="btn-ecu" onclick="setGlobalCountry('ECU')">ECU</button></div></div>
+    <div class="config-row"><span class="config-label">TRM</span><input class="config-input" type="number" id="global-trm" value="4317" min="1"></div>
+  </div>
+  <div class="sidebar-footer"><div class="sidebar-footer-text">Dropi Metrics v1.0</div></div>
+</aside>
+<div class="topbar-mobile"><button class="hamburger" onclick="toggleSidebar()">☰</button><div class="mobile-brand" id="mob-title">Dashboard Estratégico</div><div class="mobile-country" id="mobile-country-label">🇨🇴 COL</div></div>
+<div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<main class="main-content">
+<div class="module-page">
+  <div class="module-header" style="background:linear-gradient(135deg,#0A2472 0%,#F9A825 200%)">
+    <div class="mh-num" style="background:var(--gold);color:#1A1A1A">★</div>
+    <div>
+      <div class="mh-title">Dashboard de Decisión Estratégica</div>
+      <div class="mh-sub">Vista integrada · Veredicto automático INVERTIR / AJUSTAR / PAUSAR</div>
+    </div>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+      <input id="nombre_tienda" placeholder="Nombre de la tienda..." value="Mi Tienda" oninput="recalc()" style="padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.15);color:#fff;font-size:13px;width:160px">
+      <a class="back-btn" href="../index.html">← Inicio</a>
+    </div>
+  </div>
+
+  <div id="verdict-banner" class="verdict-banner"></div>
+  <div class="kpi-strip" id="kpi-top"></div>
+
+  <div class="dash-grid">
+    <!-- LEFT: CONFIG -->
+    <div>
+      <div class="card">
+        <div class="card-title">⚙️ Configuración rápida</div>
+        <div class="cfg-tabs">
+          <button class="cfg-tab active" onclick="showCfg(0)">Costos</button>
+          <button class="cfg-tab" onclick="showCfg(1)">Producto</button>
+          <button class="cfg-tab" onclick="showCfg(2)">Tráfico</button>
+          <button class="cfg-tab" onclick="showCfg(3)">Logística</button>
+        </div>
+        <div class="cfg-panel active" id="cfg-0">
+          <div class="field"><label>CF total mensual</label><input type="number" id="cf_total" value="900000" oninput="recalc()"></div>
+          <div class="field"><label>Presupuesto pauta</label><input type="number" id="pub_mes" value="300000" oninput="recalc()"></div>
+          <div class="field"><label>Otros gastos</label><input type="number" id="otros_g" value="0" oninput="recalc()"></div>
+          <div class="field"><label>% Impuesto renta</label><input type="number" id="pct_renta" value="0" oninput="recalc()"></div>
+        </div>
+        <div class="cfg-panel" id="cfg-1">
+          <div class="field"><label>PVP</label><input type="number" id="pvp" value="129900" oninput="recalc()"></div>
+          <div class="field"><label>Costo proveedor</label><input type="number" id="cp" value="56000" oninput="recalc()"></div>
+          <div class="field"><label>Flete envío</label><input type="number" id="flete" value="9000" oninput="recalc()"></div>
+          <div class="field"><label>% Flete dev.</label><input type="number" id="pct_fld" value="20" oninput="recalc()"></div>
+          <div class="field"><label>Fulfillment envío</label><input type="number" id="full" value="2000" oninput="recalc()"></div>
+          <div class="field"><label>% Full. dev.</label><input type="number" id="pct_fud" value="20" oninput="recalc()"></div>
+          <div class="field"><label>CF/pedido (admin)</label><input type="number" id="adm" value="1800" oninput="recalc()"></div>
+          <div class="field"><label>% Publicidad</label><input type="number" id="pct_pub" value="20" oninput="recalc()"></div>
+          <div class="field"><label>% Comisión</label><input type="number" id="pct_com" value="3" oninput="recalc()"></div>
+          <div class="field"><label>% Popup/desc.</label><input type="number" id="pct_pop" value="5" oninput="recalc()"></div>
+          <div class="field"><label>% Margen esperado</label><input type="number" id="pct_mar" value="15" oninput="recalc()"></div>
+        </div>
+        <div class="cfg-panel" id="cfg-2">
+          <div class="field"><label>CPM</label><input type="number" id="cpm" value="12000" oninput="recalc()"></div>
+          <div class="field"><label>CTR (%)</label><input type="number" id="ctr" value="1.5" step="0.01" oninput="recalc()"></div>
+          <div class="field"><label>% Retención landing</label><input type="number" id="vel" value="85" oninput="recalc()"></div>
+          <div class="field"><label>% Conversión</label><input type="number" id="conv" value="2.5" step="0.01" oninput="recalc()"></div>
+        </div>
+        <div class="cfg-panel" id="cfg-3">
+          <div class="field"><label>% Confirmación</label><input type="number" id="tConf" value="65" oninput="recalc()"></div>
+          <div class="field"><label>% Despacho</label><input type="number" id="tDesp" value="95" oninput="recalc()"></div>
+          <div class="field"><label>% Entrega</label><input type="number" id="tEnt" value="78" oninput="recalc()"></div>
+          <div class="field"><label>CPA objetivo</label><input type="number" id="cpa_obj" value="15000" oninput="recalc()"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: DASHBOARD -->
+    <div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-title">📊 Estado de resultados</div>
+          <div id="pyg-mini"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">🚦 Semáforo de indicadores</div>
+          <div id="semaforo"></div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-title">🔬 Embudo de tráfico</div>
+          <div id="mini-funnel"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">💧 Cascada de costos</div>
+          <div id="wf-mini"></div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-title">🎯 Escenarios alto/medio/bajo</div>
+          <div class="g3" id="esc-grid"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">⚠️ Alertas y oportunidades</div>
+          <div id="alertas"></div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-title">💯 Score de salud del negocio</div>
+          <div id="score-panel"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">📈 Proyección utilidad — 4 meses</div>
+          <div id="proj-mini"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<script src="../js/main.js"></script>
+<script>
+function showCfg(idx){
+  document.querySelectorAll(".cfg-tab").forEach((t,i)=>t.classList.toggle("active",i===idx));
+  document.querySelectorAll(".cfg-panel").forEach((p,i)=>p.classList.toggle("active",i===idx));
+}
+var MESES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+
+function recalc(){
+  const tienda=document.getElementById("nombre_tienda").value||"Mi Tienda";
+  const hoy=new Date();
+  document.getElementById("mob-title").textContent=tienda;
+  // Costos
+  const cfTotal=v("cf_total"),pub=v("pub_mes"),otrosG=v("otros_g"),pRenta=v("pct_renta")/100;
+  // Producto
+  const pvp=v("pvp"),cp=v("cp"),fl=v("flete"),flD=fl*v("pct_fld")/100;
+  const fu=v("full"),fuD=fu*v("pct_fud")/100,adm=v("adm");
+  const costoBase=cp+fl+flD+fu+fuD+adm;
+  const pPub=v("pct_pub")/100,pCom=v("pct_com")/100,pPop=v("pct_pop")/100,pMar=v("pct_mar")/100;
+  const sumPct=pPub+pCom+pPop;
+  const pvs=sumPct+pMar<1?costoBase/(1-sumPct-pMar):0;
+  const pubUnit=pvp*pPub,comUnit=pvp*pCom,popUnit=pvp*pPop;
+  const totCostUnit=costoBase+pubUnit+comUnit+popUnit;
+  const margenUnit=pvp-totCostUnit,pctMar=pvp>0?margenUnit/pvp*100:0;
+  // Tráfico
+  const cpm=v("cpm"),ctr=v("ctr")/100,vel=v("vel")/100,conv=v("conv")/100;
+  const tConf=v("tConf")/100,tDesp=v("tDesp")/100,tEnt=v("tEnt")/100;
+  const cpaObj=v("cpa_obj");
+  const impr=cpm>0?pub/cpm*1000:0;
+  const clics=impr*ctr,vizs=clics*vel,pedGen=vizs*conv;
+  const pedConf=pedGen*tConf,pedDesp=pedConf*tDesp,pedEnt=pedDesp*tEnt;
+  const cpaEnt=pedEnt>0?pub/pedEnt:0;
+  const ventas=pedEnt*pvp,costosVarT=totCostUnit*pedEnt;
+  const mb=(pvp-cp-fl-flD-fu-fuD)*pedEnt;
+  const utilOp=margenUnit*pedEnt;
+  const utilAntes=utilOp-cfTotal-otrosG;
+  const impR=utilAntes>0?utilAntes*pRenta:0;
+  const utilNeta=utilAntes-impR;
+  const pctMB=ventas>0?mb/ventas*100:0,pctUN=ventas>0?utilNeta/ventas*100:0;
+  const roas=pub>0?ventas/pub:0,roiAds=pub>0?utilNeta/pub*100:0;
+  // Score
+  let score=0;
+  if(pctMar>=10)score+=20;else if(pctMar>=5)score+=10;
+  if(utilNeta>0)score+=20;else if(utilAntes>0)score+=10;
+  if(cpaEnt<=cpaObj)score+=20;else if(cpaEnt<=cpaObj*1.3)score+=10;
+  if(pctMB>=30)score+=15;else if(pctMB>=20)score+=8;
+  if(roas>=2)score+=15;else if(roas>=1)score+=8;
+  if(v("tConf")>=65)score+=10;else if(v("tConf")>=50)score+=5;
+  // Veredicto
+  const vb=document.getElementById("verdict-banner");
+  let vClass,vIcon,vTitle,vText,vBadge;
+  if(score>=70){vClass="verd-ok";vIcon="✓";vBadge="INVERTIR";vTitle="Modelo viable — condiciones para escalar";vText="El negocio genera utilidad neta positiva con margen saludable. El CPA está dentro del objetivo y el ROAS es rentable. Condiciones dadas para incrementar presupuesto con control.";}
+  else if(score>=40){vClass="verd-warn";vIcon="!";vBadge="AJUSTAR";vTitle="Modelo con oportunidades de mejora";vText="Hay rentabilidad parcial pero existen palancas sin optimizar. Con ajustes en precio, confirmación o costos el modelo puede volverse altamente rentable.";}
+  else{vClass="verd-bad";vIcon="✗";vBadge="PAUSAR / REDISEÑAR";vTitle="Modelo con pérdidas — requiere rediseño";vText="La estructura actual destruye valor. Escalar amplifica las pérdidas. Identifica el cuello de botella principal en el semáforo y corrígelo antes de invertir más en pauta.";}
+  vb.className="verdict-banner "+vClass;
+  vb.innerHTML=`<div class="vb-icon">${vIcon}</div><div class="vb-body"><div class="vb-title">${vTitle}</div><div class="vb-text">${vText}</div></div><div class="vb-badge ${vClass}">${vBadge}</div>`;
+  // KPIs
+  document.getElementById("kpi-top").innerHTML=
+    kpiHTML("Ventas netas",fmt(ventas),"pedidos×PVP","neu")+
+    kpiHTML("Margen bruto",fmt(mb),fmtN(pctMB,1)+"%",pctMB>=30?"ok":pctMB>=20?"warn":"bad")+
+    kpiHTML("Utilidad neta",fmt(utilNeta),fmtN(pctUN,1)+"%",utilNeta>0?"ok":"bad")+
+    kpiHTML("Pedidos entregados",Math.round(pedEnt),"","neu")+
+    kpiHTML("CPA entregado",fmt(cpaEnt),"vs "+fmt(cpaObj),cpaEnt<=cpaObj?"ok":cpaEnt<=cpaObj*1.3?"warn":"bad")+
+    kpiHTML("ROAS",fmtN(roas,2)+"x","",roas>=2?"ok":roas>=1?"warn":"bad")+
+    kpiHTML("PVS calculado",fmt(pvs),pvp>=pvs?"PVP ok ✓":"PVP bajo ✗",pvp>=pvs?"ok":"bad")+
+    kpiHTML("Score",score+"/100","",score>=70?"ok":score>=40?"warn":"bad");
+  // PyG mini
+  document.getElementById("pyg-mini").innerHTML=
+    rrHTML("Ventas brutas",fmt(ventas),"neu")+
+    rrHTML("(-) Costo proveedor+logística",fmt((cp+fl+flD+fu+fuD)*pedEnt),"bad")+
+    `<div class="rr"><span class="rrl" style="font-weight:600">= Margen bruto</span><span class="rrv" style="color:var(--c2)">${fmt(mb)}</span></div>`+
+    rrHTML("(-) CF/pedido+Publicidad+Comisiones",fmt((adm+pubUnit+comUnit+popUnit)*pedEnt),"bad")+
+    `<div class="rr"><span class="rrl" style="font-weight:600">= Util. operativa</span><span class="rrv ${utilOp>0?"ok":"bad"}">${fmt(utilOp)}</span></div>`+
+    rrHTML("(-) CF empresa+otros",fmt(cfTotal+otrosG),"bad")+
+    rrHTML("(-) Impuesto renta",fmt(impR),"bad")+
+    `<div class="rr total"><span class="rrl" style="font-weight:700">UTILIDAD NETA</span><span class="rrv ${utilNeta>0?"ok":"bad"}">${fmt(utilNeta)}</span></div>`;
+  // Semáforo
+  const sems=[
+    {name:"Margen/pedido",val:fmtN(pctMar,1)+"%",ref:">10%",ok:pctMar>=10,warn:pctMar>=5},
+    {name:"CPA entregado",val:fmt(cpaEnt),ref:"<"+fmt(cpaObj),ok:cpaEnt<=cpaObj*0.8,warn:cpaEnt<=cpaObj},
+    {name:"ROAS",val:fmtN(roas,2)+"x",ref:">2x",ok:roas>=2,warn:roas>=1},
+    {name:"Confirmación",val:fmtN(v("tConf"),0)+"%",ref:">65%",ok:v("tConf")>=65,warn:v("tConf")>=50},
+    {name:"Entrega",val:fmtN(v("tEnt"),0)+"%",ref:">75%",ok:v("tEnt")>=75,warn:v("tEnt")>=65},
+    {name:"Margen bruto",val:fmtN(pctMB,1)+"%",ref:">30%",ok:pctMB>=30,warn:pctMB>=20},
+    {name:"CTR creativos",val:fmtN(v("ctr"),2)+"%",ref:">1.5%",ok:v("ctr")>=1.5,warn:v("ctr")>=1},
+    {name:"Conversión landing",val:fmtN(v("conv"),2)+"%",ref:">2.5%",ok:v("conv")>=2.5,warn:v("conv")>=1.5},
+    {name:"Utilidad neta",val:fmt(utilNeta),ref:">0",ok:utilNeta>0,warn:utilAntes>0},
+  ];
+  document.getElementById("semaforo").innerHTML=sems.map(s=>{
+    const c=s.ok?"#1B5E20":s.warn?"#E65100":"#B71C1C";
+    return`<div class="sem-row"><div class="sem-dot" style="background:${c}"></div><span class="sem-name">${s.name}</span><span class="sem-val" style="color:${c}">${s.val}</span><span class="sem-ref">${s.ref}</span></div>`;
+  }).join("");
+  // Mini funnel
+  const stages=[
+    {l:"Impresiones",v:impr,c:"#1565C0",drop:null},{l:"Clics",v:clics,c:"#1976D2",drop:(1-v("ctr")/100)*100},
+    {l:"Visualizaciones",v:vizs,c:"#1E88E5",drop:(1-v("vel")/100)*100},{l:"Ped. generados",v:pedGen,c:"#F57C00",drop:(1-v("conv")/100)*100},
+    {l:"Confirmados",v:pedConf,c:"#E65100",drop:(1-tConf)*100},{l:"Entregados",v:pedEnt,c:"#1B5E20",drop:(1-tDesp*tEnt)*100},
+  ];
+  const mxV=impr||1;
+  let fHtml="";
+  stages.forEach((s,i)=>{
+    if(i>0&&s.drop!==null){
+      const dc=s.drop>50?"tag-r":s.drop>25?"tag-o":"tag-g";
+      fHtml+=`<div style="padding-left:105px;margin-bottom:2px"><span class="tag ${dc}" style="font-size:10px">▼ ${fmtN(s.drop,0)}%</span></div>`;
+    }
+    const pct=Math.max(2,s.v/mxV*100);
+    const lbl=s.v>=1000?fmtK(s.v):Math.round(s.v);
+    fHtml+=`<div class="mf-row"><div class="mf-lbl">${s.l}</div><div class="mf-bar"><div class="mf-fill" style="width:${pct}%;background:${s.c}">${pct>22?lbl:""}</div></div><div class="mf-num">${pct<=22?lbl:""}</div></div>`;
+  });
+  document.getElementById("mini-funnel").innerHTML=fHtml;
+  // Waterfall mini
+  const wfItems=[
+    {l:"Ventas",v:ventas,c:"#1565C0"},{l:"Costo prov+log.",v:-(cp+fl+flD+fu+fuD)*pedEnt,c:"#B71C1C"},
+    {l:"Publicidad",v:-pubUnit*pedEnt,c:"#E65100"},{l:"CF/ped+comis.",v:-(adm+comUnit+popUnit)*pedEnt,c:"#F57C00"},
+    {l:"CF empresa",v:-(cfTotal+otrosG),c:"#555"},{l:"Util. neta",v:utilNeta,c:utilNeta>=0?"#1B5E20":"#B71C1C"},
+  ];
+  document.getElementById("wf-mini").innerHTML=wfItems.map(it=>wfHTML(it.l,it.v,ventas,it.c,false)).join("");
+  // Escenarios
+  function calcEsc(ep,ec,ee){
+    const pG=(ep*0.8)/0.2/(pvp||1),pE=pG*(ec/100)*(ee/100);
+    const util=pE*margenUnit-cfTotal-ep-otrosG;
+    return{pe:Math.round(pE),util,pct:pE*pvp>0?util/(pE*pvp)*100:0};
+  }
+  const escs=[
+    {n:"Alto",pub:pub*2,conf:v("tConf")*1.15,ent:v("tEnt")*1.1,c:"#1B5E20",bg:"var(--okl)"},
+    {n:"Medio",pub:pub,conf:v("tConf"),ent:v("tEnt"),c:"#E65100",bg:"var(--warnl)"},
+    {n:"Bajo",pub:pub*0.5,conf:v("tConf")*0.85,ent:v("tEnt")*0.9,c:"#B71C1C",bg:"var(--dell)"},
+  ];
+  document.getElementById("esc-grid").innerHTML=escs.map(e=>{
+    const r=calcEsc(e.pub,e.conf,e.ent);
+    return`<div class="esc-mini" style="background:${e.bg};border-color:${e.c}40">
+      <div class="esc-title" style="color:${e.c}">${e.n}</div>
+      <div class="esc-val" style="color:${r.util>=0?"var(--ok)":"var(--del)"}">${fmt(r.util)}</div>
+      <div class="esc-sub">${r.pe} ped. · ${fmtN(r.pct,1)}% margen</div>
+    </div>`;
+  }).join("");
+  // Alertas
+  const alertas=[];
+  if(pvp<pvs)alertas.push({cls:"a-bad",i:"✗",t:"PVP bajo el mínimo viable",v:fmt(pvs-pvp)+" de diferencia"});
+  if(cpaEnt>cpaObj)alertas.push({cls:"a-bad",i:"✗",t:"CPA supera objetivo",v:fmt(cpaEnt)+" > "+fmt(cpaObj)});
+  if(utilNeta<0)alertas.push({cls:"a-bad",i:"✗",t:"Pérdida neta en el período",v:fmt(utilNeta)});
+  if(v("tConf")<55)alertas.push({cls:"a-warn",i:"!",t:"Confirmación crítica",v:fmtN(v("tConf"),0)+"%"});
+  if(v("tEnt")<70)alertas.push({cls:"a-warn",i:"!",t:"Entrega baja — costo PEF",v:fmtN(v("tEnt"),0)+"%"});
+  if(v("ctr")<1)alertas.push({cls:"a-warn",i:"!",t:"CTR bajo — creativo",v:fmtN(v("ctr"),2)+"%"});
+  if(v("conv")<1.5)alertas.push({cls:"a-warn",i:"!",t:"Conversión baja — landing",v:fmtN(v("conv"),2)+"%"});
+  if(pctMB>=35&&utilNeta>0)alertas.push({cls:"a-ok",i:"✓",t:"Margen bruto sólido",v:fmtN(pctMB,1)+"%"});
+  if(roas>=2.5)alertas.push({cls:"a-ok",i:"✓",t:"ROAS excelente — escalar",v:fmtN(roas,2)+"x"});
+  if(cpaEnt<=cpaObj*0.7)alertas.push({cls:"a-ok",i:"✓",t:"CPA muy por debajo del obj.",v:fmt(cpaEnt)});
+  if(alertas.length===0)alertas.push({cls:"a-ok",i:"✓",t:"Todos los indicadores en rango",v:"Score: "+score+"/100"});
+  document.getElementById("alertas").innerHTML=alertas.slice(0,6).map(a=>`<div class="alert-row ${a.cls}"><div class="alert-icon">${a.i}</div><span class="alert-text">${a.t}</span><span class="alert-val">${a.v}</span></div>`).join("");
+  // Score
+  const sColor=score>=70?"#1B5E20":score>=40?"#E65100":"#B71C1C";
+  const sLabel=score>=70?"Saludable":score>=40?"En proceso":"Crítico";
+  const dims=[
+    {n:"Precio vs costo",v:pvp>=pvs?Math.min(100,(pvp/pvs-0.9)*1000):20},
+    {n:"Rentabilidad",v:utilNeta>0?Math.min(100,pctUN*5):0},
+    {n:"Publicidad",v:cpaEnt<=cpaObj?Math.min(100,(1-cpaEnt/cpaObj)*100+50):20},
+    {n:"Operación",v:(v("tConf")+v("tEnt"))/2},
+    {n:"Creativos",v:Math.min(100,v("ctr")/3*100)},
+  ];
+  let sHtml=`<div class="score-circle" style="border-color:${sColor}"><div class="score-num" style="color:${sColor}">${score}</div><div class="score-lbl">${sLabel}</div></div>`;
+  dims.forEach(d=>{const c=d.v>=70?"#1B5E20":d.v>=40?"#E65100":"#B71C1C";sHtml+=`<div class="wf-row" style="margin-bottom:5px"><div class="wf-lbl" style="font-size:11px;width:110px">${d.n}</div><div class="wf-track"><div class="wf-fill" style="width:${Math.max(2,d.v)}%;background:${c}"></div></div><div class="wf-val" style="color:${c};font-size:11px">${Math.round(d.v)}</div></div>`;});
+  document.getElementById("score-panel").innerHTML=sHtml;
+  // Proyección 4 meses
+  const mesAct=new Date().getMonth();
+  let projHtml="";
+  const maxU=Math.max(1,Math.abs(utilNeta)*1.5);
+  for(let m=0;m<4;m++){
+    const fV=Math.pow(1.08,m),fCF=Math.pow(1.03,m);
+    const pU=margenUnit*pedEnt*fV-(cfTotal*fCF)-(pub*fV)-otrosG*fCF;
+    const pct2=Math.min(100,Math.max(2,Math.abs(pU)/maxU*100));
+    projHtml+=`<div class="wf-row" style="margin-bottom:6px"><div class="wf-lbl" style="font-size:11px;width:80px">${MESES[(mesAct+m)%12]}</div><div class="wf-track" style="height:20px"><div class="wf-fill" style="width:${pct2}%;background:${pU>=0?"#1B5E20":"#B71C1C"};height:20px">${pct2>20?fmt(pU):""}</div></div><div class="wf-val" style="color:${pU>=0?"var(--ok)":"var(--del)"}">${fmt(pU)}</div></div>`;
+  }
+  document.getElementById("proj-mini").innerHTML=projHtml;
+}
+</script>
+</body>
+</html>

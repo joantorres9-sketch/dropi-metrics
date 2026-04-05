@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 2 — Precio & Equilibrio · Dropi Metrics</title>
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><div class="brand-icon">DM</div><div class="brand-text"><div class="brand-name">Dropi Metrics</div><div class="brand-sub">Finanzas · Dropshipping</div></div><button class="sidebar-close" onclick="toggleSidebar()">✕</button></div>
+  <div class="sidebar-section-label">MÓDULOS</div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="../index.html"><span class="nav-icon">⊞</span><span class="nav-label">Inicio</span></a>
+    <a class="nav-item" href="01-costos-fijos.html"><span class="nav-icon">①</span><span class="nav-label">Costos Fijos</span><span class="nav-badge">CF</span></a>
+    <a class="nav-item active" href="02-precio-equilibrio.html"><span class="nav-icon">②</span><span class="nav-label">Precio & Equilibrio</span><span class="nav-badge">PV</span></a>
+    <a class="nav-item" href="03-embudo-trafico.html"><span class="nav-icon">③</span><span class="nav-label">Embudo de Tráfico</span><span class="nav-badge">ET</span></a>
+    <a class="nav-item" href="04-estado-resultados.html"><span class="nav-icon">④</span><span class="nav-label">Estado de Resultados</span><span class="nav-badge">P&G</span></a>
+    <a class="nav-item" href="05-dashboard.html"><span class="nav-icon">⑤</span><span class="nav-label">Dashboard</span><span class="nav-badge nav-badge-gold">★</span></a>
+  </nav>
+  <div class="sidebar-section-label" style="margin-top:auto">CONFIG</div>
+  <div class="sidebar-config">
+    <div class="config-row"><span class="config-label">País</span><div class="country-toggle"><button class="ctbtn active" id="btn-col" onclick="setGlobalCountry('COL')">COL</button><button class="ctbtn" id="btn-ecu" onclick="setGlobalCountry('ECU')">ECU</button></div></div>
+    <div class="config-row"><span class="config-label">TRM</span><input class="config-input" type="number" id="global-trm" value="4317" min="1"></div>
+  </div>
+  <div class="sidebar-footer"><div class="sidebar-footer-text">Dropi Metrics v1.0</div></div>
+</aside>
+<div class="topbar-mobile"><button class="hamburger" onclick="toggleSidebar()">☰</button><div class="mobile-brand">Módulo 2 — Precio & Equilibrio</div><div class="mobile-country" id="mobile-country-label">🇨🇴 COL</div></div>
+<div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<main class="main-content">
+<div class="module-page">
+  <div class="module-header">
+    <div class="mh-num">02</div>
+    <div><div class="mh-title">Precio de Venta + Punto de Equilibrio</div><div class="mh-sub">Costeo inverso · Combos · Escenarios financieros</div></div>
+    <a class="back-btn" href="../index.html">← Inicio</a>
+  </div>
+
+  <div class="mod-tabs">
+    <button class="mod-tab active" onclick="showModTab(0)">Costeo & Precio</button>
+    <button class="mod-tab" onclick="showModTab(1)">Combos x2 / x3</button>
+    <button class="mod-tab" onclick="showModTab(2)">Punto de Equilibrio</button>
+    <button class="mod-tab" onclick="showModTab(3)">Escenarios</button>
+  </div>
+
+  <!-- TAB 0 -->
+  <div class="mod-panel active">
+    <div class="g2">
+      <div>
+        <div class="card">
+          <div class="card-title">📦 Datos del producto</div>
+          <div class="field"><label>Nombre</label><input id="pname" value="Masajeador Corporal" oninput="recalc()"></div>
+          <div class="field"><label>Costo proveedor</label><input type="number" id="costo_prod" value="56000" oninput="recalc()"></div>
+          <div class="field"><label>Costo flete envío</label><input type="number" id="costo_flete" value="9000" oninput="recalc()"></div>
+          <div class="dev-block">
+            <div class="dev-block-hdr"><span class="dev-block-title">Flete devolución</span>
+              <div class="toggle-grp">
+                <button class="tog-btn active" id="fdev-auto" onclick="setDevMode('flete','auto')">% del flete</button>
+                <button class="tog-btn" id="fdev-manual" onclick="setDevMode('flete','manual')">Valor fijo</button>
+              </div>
+            </div>
+            <div id="fdev-auto-row" class="dev-inputs">
+              <div><div class="dev-sub-lbl">% sobre flete envío</div><input type="number" id="pct_flete_dev" value="20" min="0" max="100" oninput="recalc()" style="width:100%;padding:5px 8px;border:1px solid var(--brd);border-radius:5px;font-size:13px;background:var(--c4)"></div>
+              <div><div class="dev-sub-lbl">Valor calculado</div><div class="dev-computed"><span id="fdev-computed">$0</span><span style="font-size:11px;color:var(--text3)">auto</span></div></div>
+            </div>
+            <div id="fdev-manual-row" style="display:none">
+              <div class="dev-sub-lbl">Valor fijo</div>
+              <input type="number" id="costo_flete_dev_manual" value="1800" oninput="recalc()" style="width:100%;padding:5px 8px;border:1px solid var(--brd);border-radius:5px;font-size:13px;background:var(--c4)">
+            </div>
+          </div>
+          <div class="field"><label>Fulfillment envío</label><input type="number" id="full_env" value="2000" oninput="recalc()"></div>
+          <div class="dev-block">
+            <div class="dev-block-hdr"><span class="dev-block-title">Fulfillment devolución</span>
+              <div class="toggle-grp">
+                <button class="tog-btn active" id="fulldev-auto" onclick="setDevMode('full','auto')">% del full.</button>
+                <button class="tog-btn" id="fulldev-manual" onclick="setDevMode('full','manual')">Valor fijo</button>
+              </div>
+            </div>
+            <div id="fulldev-auto-row" class="dev-inputs">
+              <div><div class="dev-sub-lbl">% sobre fulfillment envío</div><input type="number" id="pct_full_dev" value="20" min="0" max="100" oninput="recalc()" style="width:100%;padding:5px 8px;border:1px solid var(--brd);border-radius:5px;font-size:13px;background:var(--c4)"></div>
+              <div><div class="dev-sub-lbl">Valor calculado</div><div class="dev-computed"><span id="fulldev-computed">$0</span><span style="font-size:11px;color:var(--text3)">auto</span></div></div>
+            </div>
+            <div id="fulldev-manual-row" style="display:none">
+              <div class="dev-sub-lbl">Valor fijo</div>
+              <input type="number" id="full_dev_manual" value="400" oninput="recalc()" style="width:100%;padding:5px 8px;border:1px solid var(--brd);border-radius:5px;font-size:13px;background:var(--c4)">
+            </div>
+          </div>
+          <div class="field"><label>CF/pedido (administrativo)</label><input type="number" id="costo_adm" value="1800" oninput="recalc()"><div class="hint">Del simulador de CF ÷ pedidos</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">📊 Porcentajes de costos variables</div>
+          <div class="g2">
+            <div class="field"><label>% Publicidad</label><input type="number" id="pct_pub" value="20" oninput="recalc()"><div class="hint">Ideal &lt;20%</div></div>
+            <div class="field"><label>% Comisión pedido gen.</label><input type="number" id="pct_com" value="3" oninput="recalc()"></div>
+            <div class="field"><label>% Descuento popup</label><input type="number" id="pct_popup" value="5" oninput="recalc()"></div>
+            <div class="field"><label>% Descuento ventas</label><input type="number" id="pct_desc" value="0" oninput="recalc()"></div>
+            <div class="field"><label>% Pasarela de pago</label><input type="number" id="pct_pas" value="0" oninput="recalc()"></div>
+            <div class="field"><label>% Pub. cancelaciones</label><input type="number" id="pct_pub_can" value="0" oninput="recalc()"></div>
+          </div>
+          <div class="field"><label>% Margen esperado</label><input type="number" id="pct_margen" value="15" oninput="recalc()"><div class="hint">Ajustar según ticket y competencia</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title">💡 Precio de venta sugerido</div>
+          <div style="text-align:center;background:var(--c4);border-radius:10px;padding:20px;margin-bottom:12px">
+            <div style="font-size:12px;font-weight:600;color:var(--text3);margin-bottom:6px">PRECIO MÍNIMO VIABLE (PVS)</div>
+            <div style="font-size:32px;font-weight:800;color:var(--c2)" id="pvs-val">—</div>
+            <div style="font-size:12px;color:var(--text3);margin-top:4px" id="pvs-usd">—</div>
+          </div>
+          <div class="field"><label>Precio de venta real (PVP)</label><input type="number" id="pvp" value="0" oninput="recalc()"><div class="hint">El precio que decides cobrar al cliente</div></div>
+          <div id="pvp-verdict"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">🔍 Desglose sobre el PVP</div>
+          <div id="breakdown"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">📊 Distribución de costos</div>
+          <div id="bars-dist"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 1 -->
+  <div class="mod-panel">
+    <div class="card">
+      <div class="card-title">🛒 Combos con descuento</div>
+      <div class="g3">
+        <div class="field"><label>% Descuento combo x2</label><input type="number" id="desc_x2" value="10" oninput="recalc()"></div>
+        <div class="field"><label>% Descuento combo x3</label><input type="number" id="desc_x3" value="15" oninput="recalc()"></div>
+        <div class="field"><label>PVP referencia</label><input type="number" id="pvp_ref" disabled style="background:#f0f0f0"></div>
+      </div>
+      <div class="g3" id="combo-cards" style="margin-top:12px"></div>
+    </div>
+    <div class="card"><div class="card-title">Análisis detallado de márgenes por combo</div><div id="combo-detail"></div></div>
+  </div>
+
+  <!-- TAB 2 -->
+  <div class="mod-panel">
+    <div class="g2">
+      <div class="card">
+        <div class="card-title">⚙️ Parámetros operativos</div>
+        <div class="field"><label>Costos fijos totales / mes</label><input type="number" id="cf_total" value="900000" oninput="recalc()"><div class="hint">Del módulo de costos fijos</div></div>
+        <div class="field"><label>Presupuesto publicidad / mes</label><input type="number" id="pub_mes" value="300000" oninput="recalc()"></div>
+        <div class="field"><label>% CF que absorbe este producto</label><input type="number" id="pct_cf" value="100" oninput="recalc()"><div class="hint">Si hay varios productos, distribuye %</div></div>
+        <div class="field"><label>% Tasa de confirmación</label><input type="number" id="tasa_conf" value="65" oninput="recalc()"></div>
+        <div class="field"><label>% Tasa de entrega</label><input type="number" id="tasa_ent" value="75" oninput="recalc()"></div>
+      </div>
+      <div>
+        <div class="kpi-strip" id="peq-kpis"></div>
+        <div class="card"><div class="card-title">Embudo mínimo requerido</div><div id="peq-funnel"></div></div>
+        <div id="peq-verdict"></div>
+      </div>
+    </div>
+    <div class="card"><div class="card-title">📊 Sensibilidad pedidos vs utilidad</div><div style="overflow-x:auto"><table class="data-table" id="sens-table"></table></div></div>
+  </div>
+
+  <!-- TAB 3 -->
+  <div class="mod-panel">
+    <div class="card">
+      <div class="card-title">🎯 Configuración de escenarios</div>
+      <div class="g3">
+        <div class="field"><label>Pauta ALTO</label><input type="number" id="esc_alto_pub" value="600000" oninput="recalc()"></div>
+        <div class="field"><label>Pauta MEDIO</label><input type="number" id="esc_med_pub" value="300000" oninput="recalc()"></div>
+        <div class="field"><label>Pauta BAJO</label><input type="number" id="esc_bajo_pub" value="150000" oninput="recalc()"></div>
+        <div class="field"><label>% Confirmación ALTO</label><input type="number" id="esc_alto_conf" value="75" oninput="recalc()"></div>
+        <div class="field"><label>% Confirmación MEDIO</label><input type="number" id="esc_med_conf" value="65" oninput="recalc()"></div>
+        <div class="field"><label>% Confirmación BAJO</label><input type="number" id="esc_bajo_conf" value="50" oninput="recalc()"></div>
+        <div class="field"><label>% Entrega ALTO</label><input type="number" id="esc_alto_ent" value="80" oninput="recalc()"></div>
+        <div class="field"><label>% Entrega MEDIO</label><input type="number" id="esc_med_ent" value="75" oninput="recalc()"></div>
+        <div class="field"><label>% Entrega BAJO</label><input type="number" id="esc_bajo_ent" value="60" oninput="recalc()"></div>
+      </div>
+    </div>
+    <div class="g3" id="esc-grid"></div>
+    <div class="card"><div class="card-title">Comparación visual</div><div id="esc-bars"></div></div>
+  </div>
+</div>
+</main>
+
+<script src="../js/main.js"></script>
+<script>
+let fleteDevMode='auto', fullDevMode='auto';
+function setDevMode(type,mode){
+  if(type==='flete'){
+    fleteDevMode=mode;
+    document.getElementById('fdev-auto').classList.toggle('active',mode==='auto');
+    document.getElementById('fdev-manual').classList.toggle('active',mode==='manual');
+    document.getElementById('fdev-auto-row').style.display=mode==='auto'?'grid':'none';
+    document.getElementById('fdev-manual-row').style.display=mode==='manual'?'block':'none';
+  } else {
+    fullDevMode=mode;
+    document.getElementById('fulldev-auto').classList.toggle('active',mode==='auto');
+    document.getElementById('fulldev-manual').classList.toggle('active',mode==='manual');
+    document.getElementById('fulldev-auto-row').style.display=mode==='auto'?'grid':'none';
+    document.getElementById('fulldev-manual-row').style.display=mode==='manual'?'block':'none';
+  }
+  recalc();
+}
+function getDevCosts(){
+  const fl=v('costo_flete'), fe=v('full_env');
+  const cfd=fleteDevMode==='auto'?fl*(v('pct_flete_dev')/100):v('costo_flete_dev_manual');
+  const fdev=fullDevMode==='auto'?fe*(v('pct_full_dev')/100):v('full_dev_manual');
+  return{cfd,fdev};
+}
+function recalc(){
+  const {cfd,fdev}=getDevCosts();
+  document.getElementById('fdev-computed').textContent=fmtCOP(cfd);
+  document.getElementById('fulldev-computed').textContent=fmtCOP(fdev);
+  const cp=v('costo_prod'),fl=v('costo_flete'),fe=v('full_env'),adm=v('costo_adm');
+  const costoBase=cp+fl+cfd+fe+fdev+adm;
+  const ppub=pct('pct_pub'),pcom=pct('pct_com'),ppop=pct('pct_popup'),
+        pdesc=pct('pct_desc'),ppas=pct('pct_pas'),ppubcan=pct('pct_pub_can'),pmar=pct('pct_margen');
+  const sumPct=ppub+pcom+ppop+pdesc+ppas+ppubcan+pmar;
+  const pvs=sumPct<1?costoBase/(1-sumPct):0;
+  const pvp=v('pvp')||pvs;
+  const pubV=pvp*ppub,comV=pvp*pcom,popV=pvp*ppop,descV=pvp*pdesc,pasV=pvp*ppas,pubcanV=pvp*ppubcan;
+  const totCost=costoBase+pubV+comV+popV+descV+pasV+pubcanV;
+  const margen=pvp-totCost;
+  const pctMar=pvp>0?margen/pvp*100:0;
+  document.getElementById('pvs-val').textContent=fmt(pvs);
+  document.getElementById('pvs-usd').textContent=window.DM.country==='COL'?`≈ USD ${(pvs/getGlobalTrm()).toFixed(2)}`:`≈ COP ${Math.round(pvs*getGlobalTrm()).toLocaleString('es-CO')}`;
+  document.getElementById('pvp_ref').value=Math.round(pvp);
+  const vrd=document.getElementById('pvp-verdict');
+  if(v('pvp')>0){
+    const diff=(pvp-pvs)/pvs*100;
+    vrd.innerHTML=diff>=0
+      ?`<div class="verdict verd-ok"><div class="verdict-icon">✓</div><div class="verdict-body"><div class="verdict-title">Precio viable</div><div class="verdict-text">PVP ${fmt(pvp)} está ${fmtN(diff,1)}% sobre el mínimo. Margen real: <strong>${fmtN(pctMar,1)}%</strong> (${fmt(margen)}/pedido).</div></div></div>`
+      :`<div class="verdict verd-bad"><div class="verdict-icon">⚠</div><div class="verdict-body"><div class="verdict-title">Precio insuficiente</div><div class="verdict-text">Estás ${fmtN(Math.abs(diff),1)}% por debajo del mínimo. Pérdida de ${fmt(pvs-pvp)} por pedido.</div></div></div>`;
+  } else { vrd.innerHTML=''; }
+  const items=[
+    {l:'Costo proveedor',v:cp,c:'#1565C0'},{l:'Flete envío',v:fl,c:'#1976D2'},{l:'Flete devolución',v:cfd,c:'#1E88E5'},
+    {l:'Fulfillment envío',v:fe,c:'#42A5F5'},{l:'Fulfillment dev.',v:fdev,c:'#64B5F6'},{l:'CF/pedido admin.',v:adm,c:'#90CAF9'},
+    {l:`Publicidad (${fmtN(ppub*100,0)}%)`,v:pubV,c:'#E65100'},{l:'Comisión',v:comV,c:'#F57C00'},
+    {l:'Descuento popup',v:popV,c:'#FF9800'},{l:'Pasarela',v:pasV,c:'#FFA726'},{l:'Otros variables',v:descV+pubcanV,c:'#FFB74D'},
+  ].filter(i=>i.v>0);
+  let bk='';
+  items.forEach(i=>{const p2=pvp>0?i.v/pvp*100:0;bk+=rrHTML(i.l,`${fmt(i.v)} <span class="tag" style="background:${i.c}22;color:${i.c}">${fmtN(p2,1)}%</span>`,'')+'\n';});
+  bk+=`<div class="rr total"><span class="rrl">Total costos</span><span class="rrv bad">${fmt(totCost)} ${pctTag(pvp>0?totCost/pvp*100:0,0,0)}</span></div>`;
+  bk+=`<div class="rr"><span class="rrl" style="color:var(--ok);font-weight:600">Margen utilidad</span><span class="rrv ok">${fmt(margen)} ${pctTag(pctMar,15,8)}</span></div>`;
+  document.getElementById('breakdown').innerHTML=bk;
+  const barsData=[
+    {l:'Proveedor+Logística',v:pvp>0?(cp+fl+cfd+fe+fdev)/pvp*100:0,c:'#1565C0'},
+    {l:'CF Administrativo',v:pvp>0?adm/pvp*100:0,c:'#5C6BC0'},
+    {l:'Publicidad',v:pvp>0?pubV/pvp*100:0,c:'#E65100'},
+    {l:'Comisiones+Desc.',v:pvp>0?(comV+popV+descV+pasV+pubcanV)/pvp*100:0,c:'#F9A825'},
+    {l:'Margen utilidad',v:Math.max(0,pctMar),c:'#1B5E20'},
+  ];
+  document.getElementById('bars-dist').innerHTML=barsData.map(b=>barHTML(b.l,b.v,b.c,fmtN(b.v,1)+'%')).join('');
+  // COMBOS
+  const dx2=pct('desc_x2'),dx3=pct('desc_x3');
+  const pvpX2=pvp*2*(1-dx2),pvpX3=pvp*3*(1-dx3);
+  const costX2=totCost+cp,costX3=totCost+cp*2;
+  const mX2=pvpX2-costX2,mX3=pvpX3-costX3;
+  const pmX2=pvpX2>0?mX2/pvpX2*100:0,pmX3=pvpX3>0?mX3/pvpX3*100:0;
+  document.getElementById('combo-cards').innerHTML=[
+    {t:'Unidad x1',p:pvp,pm:pctMar,m:margen,sub:`Margen: ${fmt(margen)}`},
+    {t:`Combo x2 (-${fmtN(dx2*100,0)}%)`,p:pvpX2,pm:pmX2,m:mX2,sub:`c/u: ${fmt(pvpX2/2)} · ahorro: ${fmt(pvp*2-pvpX2)}`},
+    {t:`Combo x3 (-${fmtN(dx3*100,0)}%)`,p:pvpX3,pm:pmX3,m:mX3,sub:`c/u: ${fmt(pvpX3/3)} · ahorro: ${fmt(pvp*3-pvpX3)}`},
+  ].map((c,i)=>`<div style="border:${i===0?'2px solid var(--c1)':'1px solid var(--brd)'};border-radius:10px;padding:16px;text-align:center;background:${i===0?'var(--c4)':'#fff'}">
+    <div style="font-size:11px;color:var(--text3);margin-bottom:4px">${c.t}</div>
+    <div style="font-size:22px;font-weight:800;color:var(--c2)">${fmt(c.p)}</div>
+    <div class="tag ${c.pm>=10?'tag-g':c.pm>=5?'tag-o':'tag-r'}" style="margin-top:6px">${fmtN(c.pm,1)}% margen</div>
+    <div style="font-size:11px;color:var(--text3);margin-top:6px">${c.sub}</div>
+  </div>`).join('');
+  document.getElementById('combo-detail').innerHTML=
+    rrHTML('Precio x2 sin descuento',fmt(pvp*2))+rrHTML('Descuento x2',`-${fmt(pvp*2-pvpX2)}`,'bad')+
+    rrHTML('Costo agrupado x2',fmt(costX2),'bad')+`<div class="rr total"><span class="rrl">Margen combo x2</span><span class="rrv ${mX2>0?'ok':'bad'}">${fmt(mX2)} (${fmtN(pmX2,1)}%)</span></div>`+
+    rrHTML('Precio x3 sin descuento',fmt(pvp*3))+rrHTML('Descuento x3',`-${fmt(pvp*3-pvpX3)}`,'bad')+
+    rrHTML('Costo agrupado x3',fmt(costX3),'bad')+`<div class="rr total"><span class="rrl">Margen combo x3</span><span class="rrv ${mX3>0?'ok':'bad'}">${fmt(mX3)} (${fmtN(pmX3,1)}%)</span></div>`;
+  // EQUILIBRIO
+  const cfT=v('cf_total'),pubM=v('pub_mes'),pctCF=pct('pct_cf'),tConf=pct('tasa_conf'),tEnt=pct('tasa_ent');
+  const cfAbs=cfT*pctCF,inv=cfAbs+pubM;
+  const pedEq=margen>0?Math.ceil(inv/margen):0;
+  const pedGenEq=tConf>0&&tEnt>0?Math.ceil(pedEq/(tConf*tEnt)):0;
+  const cpaMax=pedGenEq>0?pubM/pedGenEq:0;
+  const roiAds=pubM>0?(pedEq*margen-pubM)/pubM*100:0;
+  document.getElementById('peq-kpis').innerHTML=
+    kpiHTML('Pedidos a entregar',pedEq,'para cubrir costos',pedEq>500?'bad':pedEq>200?'warn':'ok')+
+    kpiHTML('Pedidos a generar',pedGenEq,'incluye funnel de pérdidas','neu')+
+    kpiHTML('CPA máximo',fmt(cpaMax),'pauta ÷ pedidos generados',cpaMax>20000?'bad':'ok')+
+    kpiHTML('ROI Ads proyectado',fmtN(roiAds,0)+'%','en punto de equilibrio',roiAds<0?'bad':roiAds<50?'warn':'ok')+
+    kpiHTML('Inversión total',fmt(inv),'CF + pauta','neu')+
+    kpiHTML('Margen / pedido',fmt(margen),'utilidad neta entregado',margen>0?'ok':'bad');
+  const pedG2=pedGenEq||1,pedC=Math.round(pedG2*tConf),pedE=Math.round(pedC*tEnt);
+  document.getElementById('peq-funnel').innerHTML=['Generados','Confirmados','Entregados'].map((l,i)=>{
+    const vals=[pedG2,pedC,pedE],colors=['#1565C0','#E65100','#1B5E20'];
+    const pct2=vals[i]/pedG2*100;
+    return`<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
+      <div style="width:100px;font-size:12px;color:var(--text2);text-align:right">${l}</div>
+      <div style="flex:1;height:22px;background:#EEF0F4;border-radius:4px;overflow:hidden">
+        <div style="width:${Math.max(2,pct2)}%;height:100%;background:${colors[i]};display:flex;align-items:center;padding:0 6px;font-size:11px;font-weight:600;color:#fff">${vals[i]}</div>
+      </div>
+    </div>`;
+  }).join('');
+  const pvrd=document.getElementById('peq-verdict');
+  if(margen<=0)pvrd.innerHTML=`<div class="verdict verd-bad"><div class="verdict-icon">✗</div><div class="verdict-body"><div class="verdict-title">Sin punto de equilibrio posible</div><div class="verdict-text">El margen por pedido es negativo. Ajusta precio o reduce costos.</div></div></div>`;
+  else if(pedEq>500)pvrd.innerHTML=`<div class="verdict verd-warn"><div class="verdict-icon">!</div><div class="verdict-body"><div class="verdict-title">Punto de equilibrio alto</div><div class="verdict-text">Necesitas ${pedEq} pedidos entregados. Evalúa si es alcanzable con el presupuesto.</div></div></div>`;
+  else pvrd.innerHTML=`<div class="verdict verd-ok"><div class="verdict-icon">✓</div><div class="verdict-body"><div class="verdict-title">Punto de equilibrio alcanzable</div><div class="verdict-text">${pedEq} pedidos / mes. Cada pedido adicional = ${fmt(margen)} de utilidad.</div></div></div>`;
+  const vols=[50,100,150,200,pedEq,300,400,500,700,1000];
+  let tbl=`<thead><tr><th>Pedidos entregados</th><th>Pedidos a generar</th><th>Ingresos</th><th>Costos var.</th><th>CF+Pub</th><th>Utilidad</th><th>ROI</th></tr></thead><tbody>`;
+  vols.forEach(n=>{
+    const ped3=Math.round(n),pedG3=tConf>0&&tEnt>0?Math.round(ped3/(tConf*tEnt)):0;
+    const ing=ped3*pvp,cv=ped3*totCost,util=ing-cv-inv,roi2=inv>0?util/inv*100:0;
+    const isEq=Math.abs(ped3-pedEq)<15;
+    tbl+=`<tr class="${isEq?'hi':''}"><td>${ped3}</td><td>${pedG3}</td><td>${fmt(ing)}</td><td>${fmt(cv)}</td><td>${fmt(inv)}</td>
+      <td style="font-weight:600;color:${util>=0?'var(--ok)':'var(--del)'}">${fmt(util)}</td>
+      <td style="color:${roi2>=0?'var(--ok)':'var(--del)'}">${fmtN(roi2,0)}%</td></tr>`;
+  });
+  document.getElementById('sens-table').innerHTML=tbl+'</tbody>';
+  // ESCENARIOS
+  function calcEsc(ep,ec,ee){
+    const pG=(ep*0.8)/0.2/(pvp||1),pE=pG*(ec/100)*(ee/100);
+    const util=pE*margen-cfAbs-ep;
+    return{pG:Math.round(pG),pE:Math.round(pE),util,pct:pE*pvp>0?util/(pE*pvp)*100:0};
+  }
+  const escs=[
+    {n:'Alto',pub:v('esc_alto_pub'),conf:v('esc_alto_conf'),ent:v('esc_alto_ent'),c:'#1B5E20',bg:'var(--okl)'},
+    {n:'Medio',pub:v('esc_med_pub'),conf:v('esc_med_conf'),ent:v('esc_med_ent'),c:'#E65100',bg:'var(--warnl)'},
+    {n:'Bajo',pub:v('esc_bajo_pub'),conf:v('esc_bajo_conf'),ent:v('esc_bajo_ent'),c:'#B71C1C',bg:'var(--dell)'},
+  ];
+  document.getElementById('esc-grid').innerHTML=escs.map(e=>{const r=calcEsc(e.pub,e.conf,e.ent);return`<div class="card" style="border-left:3px solid ${e.c}">
+    <div style="font-size:12px;font-weight:700;color:${e.c};margin-bottom:8px">Escenario ${e.n}</div>
+    ${rrHTML('Pauta',fmt(e.pub))}${rrHTML('Conf/Entrega',`${e.conf}% / ${e.ent}%`)}${rrHTML('Pedidos entregados',r.pE)}
+    ${rrHTML('Ingresos',fmt(r.pE*pvp))}<div class="rr total"><span class="rrl">Utilidad mensual</span><span class="rrv ${r.util>=0?'ok':'bad'}">${fmt(r.util)}</span></div>
+  </div>`;}).join('');
+  const mx=Math.max(...escs.map(e=>Math.abs(calcEsc(e.pub,e.conf,e.ent).util)),1);
+  document.getElementById('esc-bars').innerHTML=escs.map(e=>{const r=calcEsc(e.pub,e.conf,e.ent);return barHTML(`Escenario ${e.n}`,Math.abs(r.util)/mx*100,e.c,fmt(r.util));}).join('');
+}
+</script>
+</body>
+</html>
